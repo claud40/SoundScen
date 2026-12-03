@@ -1,0 +1,24 @@
+{
+  "_instructions": "Download your Android google-services.json for package com.soundscene.app from Firebase Console -> Project gen-lang-client-0413124097 -> Project Settings -> Add Android app, and save it as app/google-services.json. Never commit real google-services.json if restricted.",
+  "project_info": {
+    "project_number": "848366584314",
+    "project_id": "gen-lang-client-0413124097",
+    "storage_bucket": "gen-lang-client-0413124097.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "REPLACE_WITH_ANDROID_APP_ID",
+        "android_client_info": {
+          "package_name": "com.soundscene.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "848366584314-4p78v5dgegb4gp6akn5rs5paes25er61.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ]
+    }
+  ]
+}

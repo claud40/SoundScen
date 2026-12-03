@@ -1,0 +1,36 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer cinematic aperture ring -->
+    <path
+        android:pathData="M54,22 A32,32 0 1,1 53.99,22 Z"
+        android:strokeWidth="4"
+        android:strokeColor="#258BFF"
+        android:fillColor="#00000000" />
+    <!-- Inner sound-wave arc left -->
+    <path
+        android:pathData="M36,41 C31,48 31,60 36,67"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeColor="#40D9FF"
+        android:fillColor="#00000000" />
+    <!-- Inner sound-wave arc right -->
+    <path
+        android:pathData="M72,41 C77,48 77,60 72,67"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeColor="#40D9FF"
+        android:fillColor="#00000000" />
+    <!-- Central cinema play / sound bar emblem -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M46,42 L68,54 L46,66 Z" />
+    <!-- Sound-wave bars overlay -->
+    <path
+        android:pathData="M42,49 L42,59 M66,47 L66,61"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeColor="#258BFF" />
+</vector>

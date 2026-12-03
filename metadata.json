@@ -1,0 +1,6 @@
+{
+  "name": "SoundScene",
+  "description": "Native Android music and movie discovery app using audio and visual recognition.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,15 @@
+# Copy this file to local.properties (which is gitignored) and configure your local settings.
+# Do NOT commit local.properties or secret API keys.
+
+# Android SDK path (auto-populated by Android Studio)
+# sdk.dir=/path/to/Android/Sdk
+
+# SoundScene Backend URL (use http://10.0.2.2:8080/ for Android Emulator pointing to local backend,
+# or your deployed HTTPS Cloud Run URL e.g. https://soundscene-backend-xxxx.run.app/)
+SOUNDSCENE_BACKEND_URL=http://10.0.2.2:8080/
+
+# Public Web OAuth Client ID for Credential Manager Google Sign-In (non-secret)
+SOUNDSCENE_GOOGLE_WEB_CLIENT_ID=848366584314-4p78v5dgegb4gp6akn5rs5paes25er61.apps.googleusercontent.com
+
+# Provisioned Firestore Database ID
+SOUNDSCENE_FIRESTORE_DB_ID=ai-studio-b824eeca-d015-4bd2-a07d-4b94292c43cc

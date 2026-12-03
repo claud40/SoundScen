@@ -1,0 +1,56 @@
+# SoundScene API & Backend Configuration Guide
+
+SoundScene keeps all secret API credentials (`GEMINI_API_KEY`, `TMDB_API_READ_ACCESS_TOKEN`, `APPLE_DEVELOPER_TOKEN`) strictly on the server inside `backend/`. The Android app never embeds private API keys.
+
+---
+
+## 1. Running the Backend Locally
+
+1. Navigate to `backend/`:
+   ```bash
+   cd backend
+   cp .env.example .env
+   npm install
+   ```
+2. Populate `backend/.env`:
+   - `GEMINI_API_KEY`: Obtain from Google AI Studio for Gemini multimodal (`gemini-4-hydrogen`) and audio transcription (`gemini-3.5-transcribe`).
+   - `TMDB_API_READ_ACCESS_TOKEN` (or `TMDB_API_KEY`): Obtain from [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api).
+   - `APPLE_DEVELOPER_TOKEN` *(optional)*: Signed ES256 JWT for ShazamKit music recognition.
+3. Start the server:
+   ```bash
+   npm run dev
+   ```
+   The server listens on `http://0.0.0.0:8080`. Android Emulators reach your host machine at `http://10.0.2.2:8080/`.
+
+---
+
+## 2. Deploying to Google Cloud Run
+
+```bash
+cd backend
+gcloud run deploy soundscene-backend \
+  --source . \
+  --region europe-west2 \
+  --allow-unauthenticated \
+  --set-secrets GEMINI_API_KEY=GEMINI_API_KEY:latest,TMDB_API_READ_ACCESS_TOKEN=TMDB_TOKEN:latest
+```
+
+Then update `local.properties` in the Android project:
+```properties
+SOUNDSCENE_BACKEND_URL=https://soundscene-backend-xxxx.a.run.app/
+```
+
+---
+
+## 3. Firebase Configuration
+
+A Firestore database (`ai-studio-b824eeca-d015-4bd2-a07d-4b94292c43cc`) and hardened security rules (`firestore.rules`) have been provisioned for project `gen-lang-client-0413124097`.
+
+To enable Email/Password, Google Sign-In, App Check, and Cloud Sync on Android:
+1. Open Firebase Console -> Project `gen-lang-client-0413124097` -> **Project Settings**.
+2. Click **Add app > Android**, register package name `com.soundscene.app` (and your debug/release SHA-1 & SHA-256).
+3. Download `google-services.json` into `app/google-services.json`.
+4. Enable **Email/Password** and **Google** providers in **Authentication > Sign-in method**.
+5. *(Optional)* Enable **App Check** with Play Integrity for release builds.
+
+Guest mode works immediately without `google-services.json` using local Room persistence.

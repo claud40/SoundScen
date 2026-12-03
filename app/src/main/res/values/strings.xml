@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SoundScene</string>
+    <string name="tagline">Discover What You\'re Hearing. Identify What You\'re Watching.</string>
+    <string name="tmdb_attribution">Movie &amp; TV metadata powered by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
+</resources>
