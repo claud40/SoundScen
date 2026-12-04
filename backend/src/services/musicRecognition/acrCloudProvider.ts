@@ -160,13 +160,15 @@ export class AcrCloudRecognitionProvider implements MusicRecognitionProvider {
       });
     }
 
-    // Best-effort artwork & Apple Music link enrichment once ACRCloud confirmed the song
+    // Best-effort artwork, audio preview & Apple Music link enrichment once ACRCloud confirmed the song
     let artworkUrl: string | null = null;
+    let previewUrl: string | null = null;
     try {
       const catalogHits = await searchPublicMusicCatalog(`${match.title} ${artist}`);
       const best = catalogHits[0];
       if (best) {
         artworkUrl = best.artwork_url ?? null;
+        previewUrl = best.preview_url ?? null;
         for (const link of best.external_links) {
           if (!externalLinks.some((existing) => existing.provider === link.provider)) {
             externalLinks.push(link);
@@ -185,6 +187,7 @@ export class AcrCloudRecognitionProvider implements MusicRecognitionProvider {
       artist,
       album: match.album?.name || null,
       artwork_url: artworkUrl,
+      preview_url: previewUrl,
       release_date: match.release_date || null,
       genre: match.genres?.[0]?.name || null,
       external_links: externalLinks,

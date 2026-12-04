@@ -50,6 +50,7 @@ export interface MusicTrack {
   artist: string;
   album?: string;
   artworkUrl?: string;
+  previewUrl?: string;
   paletteSeed: [string, string];
   releaseDate?: string;
   genre?: string;
@@ -59,6 +60,20 @@ export interface MusicTrack {
   confidence: RecognitionConfidence;
   recognisedAtMillis: number;
   isSampleData: boolean;
+}
+
+export type WatchAccessType = 'STREAM' | 'FREE' | 'RENT' | 'BUY';
+
+export interface WatchProvider {
+  providerId: number;
+  providerName: string;
+  accessType: WatchAccessType;
+}
+
+export interface MovieWatchAvailability {
+  region: string;
+  watchPageUrl?: string;
+  providers: WatchProvider[];
 }
 
 export interface CastMember {
@@ -82,6 +97,7 @@ export interface MovieMedia {
   director: string;
   cast: CastMember[];
   trailerUrl?: string;
+  watchAvailability?: MovieWatchAvailability;
   isSampleData: boolean;
 }
 

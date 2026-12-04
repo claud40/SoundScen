@@ -9,6 +9,10 @@ import {
   getMusicRecognitionStatus,
   recognizeMusicAudio,
 } from "../services/musicRecognition/index.js";
+import {
+  discoverMovieSources,
+  discoverMusicSources,
+} from "../services/contentDiscoveryService.js";
 import { searchPublicMusicCatalog } from "../services/musicService.js";
 import {
   getPopularTmdbMovies,
@@ -203,6 +207,63 @@ apiRouter.get("/music/search", async (req, res) => {
   } catch (err) {
     logUpstreamFailure("music_search", err);
     res.status(502).json({ error: "Music search failed." });
+  }
+});
+
+// --- Content Discovery Endpoints (Supported Listen & Watch Sources) ---
+const musicDiscoverSchema = z.object({
+  title: z.string().trim().min(1).max(160),
+  artist: z.string().trim().max(160).default(""),
+  album: z.string().trim().max(160).optional(),
+});
+
+apiRouter.get("/discover/music", async (req, res) => {
+  const parsed = musicDiscoverSchema.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Valid song title is required to discover listening sources." });
+    return;
+  }
+  try {
+    const result = await discoverMusicSources(parsed.data);
+    res.json(result);
+  } catch (err) {
+    logUpstreamFailure("discover_music", err);
+    res.status(502).json({ error: "Failed to check supported music listening sources." });
+  }
+});
+
+const regionQuerySchema = z.object({
+  region: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z]{2}$/)
+    .transform((v) => v.toUpperCase())
+    .default("US"),
+});
+
+apiRouter.get("/discover/movie/:category/:id", async (req, res) => {
+  const categoryRaw = String(req.params.category || "").toUpperCase();
+  if (categoryRaw !== "MOVIE" && categoryRaw !== "TV") {
+    res.status(400).json({ error: "Category must be MOVIE or TV." });
+    return;
+  }
+  const idParsed = numericIdSchema.safeParse(req.params.id);
+  if (!idParsed.success) {
+    res.status(400).json({ error: "Invalid TMDB media ID." });
+    return;
+  }
+  const regionParsed = regionQuerySchema.safeParse(req.query);
+  const region = regionParsed.success ? regionParsed.data.region : "US";
+  try {
+    const result = await discoverMovieSources({
+      tmdbId: idParsed.data,
+      mediaCategory: categoryRaw,
+      region,
+    });
+    res.json(result);
+  } catch (err) {
+    logUpstreamFailure("discover_movie", err);
+    res.status(502).json({ error: "Failed to check supported movie watch sources." });
   }
 });
 

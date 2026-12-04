@@ -16,7 +16,6 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -271,9 +270,9 @@ fun VidMateDownloadSection(
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = ElectricBlue)
                         ) {
-                            Icon(Icons.Rounded.OpenInNew, contentDescription = null)
+                            Icon(Icons.Rounded.Download, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Open VidMate App", fontWeight = FontWeight.SemiBold)
+                            Text("Download with VidMate", fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }

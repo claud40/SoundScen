@@ -69,6 +69,7 @@ import com.soundscene.app.domain.model.UiState
 import com.soundscene.app.ui.components.ErrorStateView
 import com.soundscene.app.ui.components.LoadingStateView
 import com.soundscene.app.ui.components.MediaArtwork
+import com.soundscene.app.ui.components.MovieWatchSection
 import com.soundscene.app.ui.components.TmdbAttributionFooter
 import com.soundscene.app.ui.components.VidMateDownloadSection
 import com.soundscene.app.ui.theme.CyanAccent
@@ -318,6 +319,9 @@ fun MovieDetailsScreen(
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
+                        MovieWatchSection(media = media)
+
+                        Spacer(modifier = Modifier.height(14.dp))
                         VidMateDownloadSection(
                             query = DownloadMediaQuery(
                                 title = media.title,

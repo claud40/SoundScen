@@ -62,6 +62,7 @@ import com.soundscene.app.domain.repository.FavouritesRepository
 import com.soundscene.app.ui.components.ConfidenceBadge
 import com.soundscene.app.ui.components.EmptyStateView
 import com.soundscene.app.ui.components.MediaArtwork
+import com.soundscene.app.ui.components.MovieWatchSection
 import com.soundscene.app.ui.components.TmdbAttributionFooter
 import com.soundscene.app.ui.components.VidMateDownloadSection
 import com.soundscene.app.ui.theme.CyanAccent
@@ -232,6 +233,10 @@ fun MovieResultScreen(
             }
 
             if (current.candidates.isNotEmpty()) {
+                item {
+                    val topMedia = current.candidates.first().media
+                    MovieWatchSection(media = topMedia)
+                }
                 item {
                     val topMedia = current.candidates.first().media
                     VidMateDownloadSection(

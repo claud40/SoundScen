@@ -4,6 +4,7 @@ export interface MusicTrackDto {
   artist: string;
   album?: string | null;
   artwork_url?: string | null;
+  preview_url?: string | null;
   release_date?: string | null;
   genre?: string | null;
   external_links: Array<{ provider: string; url: string }>;
@@ -43,6 +44,8 @@ export async function searchPublicMusicCatalog(query: string): Promise<MusicTrac
         ? sanitizeHttpsUrl(item.artworkUrl100.replace("100x100bb", "600x600bb"))
         : null;
 
+    const previewUrl = sanitizeHttpsUrl(item.previewUrl);
+
     const links: Array<{ provider: string; url: string }> = [];
     const safeTrackUrl = sanitizeHttpsUrl(item.trackViewUrl);
     if (safeTrackUrl) {
@@ -55,6 +58,7 @@ export async function searchPublicMusicCatalog(query: string): Promise<MusicTrac
       artist: item.artistName || "Unknown Artist",
       album: item.collectionName || null,
       artwork_url: artwork,
+      preview_url: previewUrl,
       release_date: item.releaseDate ? String(item.releaseDate).slice(0, 10) : null,
       genre: item.primaryGenreName || null,
       external_links: links,

@@ -559,6 +559,9 @@ export default function App() {
             onWatchTrailer={(title) =>
               showToast(`Trailer action: Launches trailer for "${title}" on device.`)
             }
+            onOpenWatchUrl={(label) =>
+              showToast(`Preview action: Opens ${label} in Android browser.`)
+            }
           />
         );
       case 'movie-details':
@@ -582,6 +585,9 @@ export default function App() {
             onShare={(msg) => showToast(`Share sheet: "${msg}"`)}
             onWatchTrailer={(title) =>
               showToast(`Trailer action: Launches trailer for "${title}" on device.`)
+            }
+            onOpenWatchUrl={(label) =>
+              showToast(`Preview action: Opens ${label} in Android browser.`)
             }
             onSelectRecommendation={(rec) => setSelectedMovie(rec)}
           />

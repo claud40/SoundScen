@@ -127,8 +127,8 @@ export function VidMateDownloadCard({
               onClick={() => onLaunchVidMate(query)}
               className="w-full min-h-[46px] rounded-xl bg-[#258BFF] hover:bg-[#1761CC] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
-              <ExternalLink className="w-4 h-4" />
-              <span>Open VidMate App</span>
+              <Download className="w-4 h-4" />
+              <span>Download with VidMate</span>
             </button>
           )}
         </div>

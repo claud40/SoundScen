@@ -93,6 +93,15 @@ export const SAMPLE_MOVIES: MovieMedia[] = [
       { id: 4, name: 'Sofia Navarro', character: 'Flight Control' },
     ],
     trailerUrl: 'https://www.youtube.com',
+    watchAvailability: {
+      region: 'US',
+      watchPageUrl: 'https://www.themoviedb.org/',
+      providers: [
+        { providerId: 8, providerName: 'Netflix', accessType: 'STREAM' },
+        { providerId: 350, providerName: 'Apple TV', accessType: 'RENT' },
+        { providerId: 10, providerName: 'Amazon Video', accessType: 'BUY' },
+      ],
+    },
     isSampleData: true,
   },
   {
@@ -114,6 +123,14 @@ export const SAMPLE_MOVIES: MovieMedia[] = [
       { id: 7, name: 'Marcus Sterling', character: 'Captain Hale' },
     ],
     trailerUrl: 'https://www.youtube.com',
+    watchAvailability: {
+      region: 'US',
+      watchPageUrl: 'https://www.themoviedb.org/',
+      providers: [
+        { providerId: 350, providerName: 'Apple TV', accessType: 'RENT' },
+        { providerId: 3, providerName: 'Google Play Movies', accessType: 'BUY' },
+      ],
+    },
     isSampleData: true,
   },
   {

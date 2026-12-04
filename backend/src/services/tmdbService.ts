@@ -1,6 +1,19 @@
 const TMDB_BASE = "https://api.themoviedb.org/3";
 const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p";
 
+export interface WatchProviderItem {
+  provider_id: number;
+  provider_name: string;
+  logo_url?: string | null;
+  access_type: "STREAM" | "FREE" | "RENT" | "BUY";
+}
+
+export interface MovieWatchAvailability {
+  region: string;
+  watch_page_url?: string | null;
+  providers: WatchProviderItem[];
+}
+
 export interface TmdbMovieMedia {
   tmdb_id: number;
   media_category: "MOVIE" | "TV";
@@ -23,6 +36,7 @@ export interface TmdbMovieMedia {
   }>;
   trailer_url?: string | null;
   number_of_seasons?: number | null;
+  watch_availability?: MovieWatchAvailability | null;
 }
 
 const MOVIE_GENRES: Record<number, string> = {
@@ -96,7 +110,82 @@ async function tmdbFetch<T>(path: string, params: Record<string, string> = {}): 
   throw lastErr;
 }
 
-function mapSummary(raw: any, mediaCategory: "MOVIE" | "TV"): TmdbMovieMedia {
+function sanitizeSafeImagePath(path: unknown): string | null {
+  return typeof path === "string" && /^\/[A-Za-z0-9_.-]+\.(jpg|jpeg|png|webp)$/i.test(path)
+    ? path
+    : null;
+}
+
+function sanitizeTmdbWatchUrl(raw: unknown): string | null {
+  if (typeof raw !== "string" || !raw.trim()) return null;
+  try {
+    const parsed = new URL(raw.trim());
+    return parsed.protocol === "https:" ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function extractWatchAvailability(
+  watchProvidersRoot: any,
+  preferredRegion = "US"
+): MovieWatchAvailability | null {
+  const results = watchProvidersRoot?.results;
+  if (!results || typeof results !== "object") return null;
+
+  const cleanRegion = /^[A-Z]{2}$/.test(preferredRegion.toUpperCase())
+    ? preferredRegion.toUpperCase()
+    : "US";
+
+  const regionKey = results[cleanRegion]
+    ? cleanRegion
+    : results.US
+      ? "US"
+      : Object.keys(results)[0];
+
+  if (!regionKey || !results[regionKey]) return null;
+  const entry = results[regionKey];
+
+  const providers: WatchProviderItem[] = [];
+  const seen = new Set<string>();
+
+  const pushBucket = (list: any, accessType: WatchProviderItem["access_type"]) => {
+    if (!Array.isArray(list)) return;
+    for (const p of list) {
+      if (!p || typeof p.provider_name !== "string" || typeof p.provider_id !== "number") {
+        continue;
+      }
+      const dedupeKey = `${accessType}:${p.provider_id}`;
+      if (seen.has(dedupeKey)) continue;
+      seen.add(dedupeKey);
+      const logoPath = sanitizeSafeImagePath(p.logo_path);
+      providers.push({
+        provider_id: p.provider_id,
+        provider_name: p.provider_name,
+        logo_url: logoPath ? `${TMDB_IMAGE_BASE}/w92${logoPath}` : null,
+        access_type: accessType,
+      });
+    }
+  };
+
+  pushBucket(entry.flatrate, "STREAM");
+  pushBucket(entry.free, "FREE");
+  pushBucket(entry.ads, "FREE");
+  pushBucket(entry.rent, "RENT");
+  pushBucket(entry.buy, "BUY");
+
+  return {
+    region: regionKey,
+    watch_page_url: sanitizeTmdbWatchUrl(entry.link),
+    providers: providers.slice(0, 16),
+  };
+}
+
+function mapSummary(
+  raw: any,
+  mediaCategory: "MOVIE" | "TV",
+  region = "US"
+): TmdbMovieMedia {
   const releaseDate: string | null = raw.release_date || raw.first_air_date || null;
   const genres: string[] = Array.isArray(raw.genres)
     ? raw.genres.map((g: any) => g.name).filter(Boolean)
@@ -128,11 +217,11 @@ function mapSummary(raw: any, mediaCategory: "MOVIE" | "TV"): TmdbMovieMedia {
       /^[A-Za-z0-9_-]{6,32}$/.test(v.key)
   );
 
-  const safeImagePath = (path: unknown): string | null =>
-    typeof path === "string" && /^\/[A-Za-z0-9_.-]+\.(jpg|jpeg|png|webp)$/i.test(path) ? path : null;
-
-  const posterPath = safeImagePath(raw.poster_path);
-  const backdropPath = safeImagePath(raw.backdrop_path);
+  const posterPath = sanitizeSafeImagePath(raw.poster_path);
+  const backdropPath = sanitizeSafeImagePath(raw.backdrop_path);
+  const watchAvailability = raw["watch/providers"]
+    ? extractWatchAvailability(raw["watch/providers"], region)
+    : null;
 
   return {
     tmdb_id: raw.id,
@@ -156,6 +245,7 @@ function mapSummary(raw: any, mediaCategory: "MOVIE" | "TV"): TmdbMovieMedia {
     cast,
     trailer_url: youtubeTrailer ? `https://www.youtube.com/watch?v=${youtubeTrailer.key}` : null,
     number_of_seasons: typeof raw.number_of_seasons === "number" ? raw.number_of_seasons : null,
+    watch_availability: watchAvailability,
   };
 }
 
@@ -187,20 +277,20 @@ export async function getTrendingTmdbMovies(): Promise<TmdbMovieMedia[]> {
   return (data.results || []).slice(0, 20).map((r: any) => mapSummary(r, "MOVIE"));
 }
 
-export async function getTmdbMovieDetails(id: number): Promise<TmdbMovieMedia> {
+export async function getTmdbMovieDetails(id: number, region = "US"): Promise<TmdbMovieMedia> {
   const data = await tmdbFetch<any>(`/movie/${id}`, {
     language: "en-US",
-    append_to_response: "credits,videos",
+    append_to_response: "credits,videos,watch/providers",
   });
-  return mapSummary(data, "MOVIE");
+  return mapSummary(data, "MOVIE", region);
 }
 
-export async function getTmdbTvDetails(id: number): Promise<TmdbMovieMedia> {
+export async function getTmdbTvDetails(id: number, region = "US"): Promise<TmdbMovieMedia> {
   const data = await tmdbFetch<any>(`/tv/${id}`, {
     language: "en-US",
-    append_to_response: "credits,videos",
+    append_to_response: "credits,videos,watch/providers",
   });
-  return mapSummary(data, "TV");
+  return mapSummary(data, "TV", region);
 }
 
 export async function getTmdbMovieRecommendations(id: number): Promise<TmdbMovieMedia[]> {

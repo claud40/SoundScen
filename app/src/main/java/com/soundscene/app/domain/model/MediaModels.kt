@@ -49,6 +49,7 @@ data class MusicTrack(
     val artist: String,
     val album: String? = null,
     val artworkUrl: String? = null,
+    val previewUrl: String? = null,
     val releaseDate: String? = null,
     val genre: String? = null,
     val lyricsAttributionNote: String? = null,
@@ -57,6 +58,26 @@ data class MusicTrack(
     val isrc: String? = null,
     val confidence: RecognitionConfidence = RecognitionConfidence.CONFIRMED,
     val recognisedAtMillis: Long = System.currentTimeMillis()
+)
+
+enum class WatchAccessType(val label: String) {
+    STREAM("Stream"),
+    FREE("Free"),
+    RENT("Rent"),
+    BUY("Buy")
+}
+
+data class WatchProvider(
+    val providerId: Int,
+    val providerName: String,
+    val logoUrl: String? = null,
+    val accessType: WatchAccessType
+)
+
+data class MovieWatchAvailability(
+    val region: String,
+    val watchPageUrl: String? = null,
+    val providers: List<WatchProvider> = emptyList()
 )
 
 data class CastMember(
@@ -82,7 +103,8 @@ data class MovieMedia(
     val director: String? = null,
     val cast: List<CastMember> = emptyList(),
     val trailerUrl: String? = null,
-    val numberOfSeasons: Int? = null
+    val numberOfSeasons: Int? = null,
+    val watchAvailability: MovieWatchAvailability? = null
 )
 
 data class MovieCandidate(

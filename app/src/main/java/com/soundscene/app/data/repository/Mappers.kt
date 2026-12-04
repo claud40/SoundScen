@@ -8,7 +8,9 @@ import com.soundscene.app.data.remote.dto.CastMemberDto
 import com.soundscene.app.data.remote.dto.MovieCandidateDto
 import com.soundscene.app.data.remote.dto.MovieMediaDto
 import com.soundscene.app.data.remote.dto.MovieRecognitionResponseDto
+import com.soundscene.app.data.remote.dto.MovieWatchAvailabilityDto
 import com.soundscene.app.data.remote.dto.MusicTrackDto
+import com.soundscene.app.data.remote.dto.WatchProviderDto
 import com.soundscene.app.domain.model.CastMember
 import com.soundscene.app.domain.model.DiscoveryRecord
 import com.soundscene.app.domain.model.ExternalListenLink
@@ -17,10 +19,13 @@ import com.soundscene.app.domain.model.MediaCategory
 import com.soundscene.app.domain.model.MovieCandidate
 import com.soundscene.app.domain.model.MovieMedia
 import com.soundscene.app.domain.model.MovieRecognitionResult
+import com.soundscene.app.domain.model.MovieWatchAvailability
 import com.soundscene.app.domain.model.MusicTrack
 import com.soundscene.app.domain.model.RecognitionConfidence
 import com.soundscene.app.domain.model.RecognitionMethod
 import com.soundscene.app.domain.model.SearchHistoryItem
+import com.soundscene.app.domain.model.WatchAccessType
+import com.soundscene.app.domain.model.WatchProvider
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -41,6 +46,20 @@ fun CastMemberDto.toDomain(): CastMember = CastMember(
     profileUrl = profileUrl
 )
 
+fun WatchProviderDto.toDomain(): WatchProvider = WatchProvider(
+    providerId = providerId,
+    providerName = providerName,
+    logoUrl = logoUrl,
+    accessType = runCatching { WatchAccessType.valueOf(accessType.uppercase()) }
+        .getOrDefault(WatchAccessType.STREAM)
+)
+
+fun MovieWatchAvailabilityDto.toDomain(): MovieWatchAvailability = MovieWatchAvailability(
+    region = region,
+    watchPageUrl = watchPageUrl,
+    providers = providers.map { it.toDomain() }
+)
+
 fun MovieMediaDto.toDomain(): MovieMedia = MovieMedia(
     tmdbId = tmdbId,
     mediaCategory = if (mediaCategory.uppercase() == "TV") MediaCategory.TV else MediaCategory.MOVIE,
@@ -57,7 +76,8 @@ fun MovieMediaDto.toDomain(): MovieMedia = MovieMedia(
     director = director,
     cast = cast.map { it.toDomain() },
     trailerUrl = trailerUrl,
-    numberOfSeasons = numberOfSeasons
+    numberOfSeasons = numberOfSeasons,
+    watchAvailability = watchAvailability?.toDomain()
 )
 
 fun parseConfidence(value: String): RecognitionConfidence =
@@ -93,6 +113,7 @@ fun MusicTrackDto.toDomain(): MusicTrack = MusicTrack(
     artist = artist,
     album = album,
     artworkUrl = artworkUrl,
+    previewUrl = previewUrl,
     releaseDate = releaseDate,
     genre = genre,
     externalLinks = externalLinks.map { ExternalListenLink(it.provider, it.url) },

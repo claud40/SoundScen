@@ -11,11 +11,13 @@ interface AuddAppleMusicPayload {
   isrc?: string;
   genreNames?: string[];
   artwork?: { url?: string };
+  previews?: Array<{ url?: string }>;
 }
 
 interface AuddSpotifyPayload {
   external_urls?: { spotify?: string };
   external_ids?: { isrc?: string };
+  preview_url?: string;
   album?: {
     images?: Array<{ url?: string }>;
   };
@@ -23,6 +25,7 @@ interface AuddSpotifyPayload {
 
 interface AuddDeezerPayload {
   link?: string;
+  preview?: string;
   album?: { cover_big?: string; cover_medium?: string };
 }
 
@@ -133,12 +136,18 @@ export class AuddRecognitionProvider implements MusicRecognitionProvider {
       isrc ||
       `audd_${Buffer.from(`${matched.artist}:${matched.title}`).toString("base64url").slice(0, 24)}`;
 
+    const previewUrl =
+      sanitizeHttpsUrl(matched.apple_music?.previews?.[0]?.url) ||
+      sanitizeHttpsUrl(matched.deezer?.preview) ||
+      sanitizeHttpsUrl(matched.spotify?.preview_url);
+
     const track: MusicTrackDto = {
       id: stableId,
       title: matched.title,
       artist: matched.artist,
       album: matched.album || null,
       artwork_url: artworkUrl,
+      preview_url: previewUrl,
       release_date: matched.release_date || null,
       genre: matched.apple_music?.genreNames?.[0] || null,
       external_links: externalLinks,

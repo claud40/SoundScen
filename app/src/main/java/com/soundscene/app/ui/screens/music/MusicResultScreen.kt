@@ -67,6 +67,7 @@ import com.soundscene.app.ui.components.ConfidenceBadge
 import com.soundscene.app.ui.components.EmptyStateView
 import com.soundscene.app.ui.components.LoadingStateView
 import com.soundscene.app.ui.components.MediaArtwork
+import com.soundscene.app.ui.components.MusicListenSection
 import com.soundscene.app.ui.components.VidMateDownloadSection
 import com.soundscene.app.ui.theme.CyanAccent
 import com.soundscene.app.ui.theme.ElectricBlue
@@ -273,7 +274,11 @@ fun MusicResultScreen(
                     Text("Search Song")
                 }
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(14.dp))
+
+                MusicListenSection(track = currentTrack)
+
+                Spacer(modifier = Modifier.height(14.dp))
 
                 VidMateDownloadSection(
                     query = DownloadMediaQuery(

@@ -20,6 +20,7 @@ import {
   MediaArtwork,
   TmdbAttributionFooter,
 } from '../BrandVisuals';
+import { MovieWatchCard, MusicListenCard } from '../ContentDiscoveryCards';
 import { VidMateDownloadCard } from '../VidMateDownloadCard';
 
 interface VidMateFlowProps {
@@ -152,8 +153,17 @@ export function MusicResultScreen({
           <span>Search Song</span>
         </button>
 
-        {/* Download with VidMate Section */}
+        {/* Listen Section */}
         <div className="w-full mt-4">
+          <MusicListenCard
+            track={track}
+            isOnline={isOnline}
+            onOpenExternal={onOpenExternal}
+          />
+        </div>
+
+        {/* Download with VidMate Section */}
+        <div className="w-full mt-3.5">
           <VidMateDownloadCard
             query={{
               title: track.title,
@@ -255,6 +265,7 @@ interface MovieResultScreenProps extends VidMateFlowProps {
   onToggleFavouriteMovie: (movie: MovieMedia) => void;
   onShare: (message: string) => void;
   onWatchTrailer: (title: string, url: string) => void;
+  onOpenWatchUrl: (label: string, url: string) => void;
 }
 
 export function MovieResultScreen({
@@ -271,6 +282,7 @@ export function MovieResultScreen({
   onToggleFavouriteMovie,
   onShare,
   onWatchTrailer,
+  onOpenWatchUrl,
 }: MovieResultScreenProps) {
   if (!result) {
     return (
@@ -422,6 +434,15 @@ export function MovieResultScreen({
         })}
 
         {primaryMovie && (
+          <MovieWatchCard
+            movie={primaryMovie}
+            isOnline={isOnline}
+            onWatchTrailer={onWatchTrailer}
+            onOpenWatchUrl={onOpenWatchUrl}
+          />
+        )}
+
+        {primaryMovie && (
           <VidMateDownloadCard
             query={{
               title: primaryMovie.title,
@@ -452,6 +473,7 @@ interface MovieDetailsScreenProps extends VidMateFlowProps {
   onToggleFavourite: () => void;
   onShare: (message: string) => void;
   onWatchTrailer: (title: string, url: string) => void;
+  onOpenWatchUrl: (label: string, url: string) => void;
   onSelectRecommendation: (movie: MovieMedia) => void;
 }
 
@@ -467,6 +489,7 @@ export function MovieDetailsScreen({
   onToggleFavourite,
   onShare,
   onWatchTrailer,
+  onOpenWatchUrl,
   onSelectRecommendation,
 }: MovieDetailsScreenProps) {
   const recommendations = SAMPLE_MOVIES.filter((m) => m.tmdbId !== movie.tmdbId);
@@ -582,6 +605,14 @@ export function MovieDetailsScreen({
             <Share2 className="w-4 h-4" />
           </button>
         </div>
+
+        {/* Watch Section */}
+        <MovieWatchCard
+          movie={movie}
+          isOnline={isOnline}
+          onWatchTrailer={onWatchTrailer}
+          onOpenWatchUrl={onOpenWatchUrl}
+        />
 
         {/* Download with VidMate Section */}
         <VidMateDownloadCard

@@ -26,6 +26,21 @@ data class CastMemberDto(
 )
 
 @Serializable
+data class WatchProviderDto(
+    @SerialName("provider_id") val providerId: Int,
+    @SerialName("provider_name") val providerName: String,
+    @SerialName("logo_url") val logoUrl: String? = null,
+    @SerialName("access_type") val accessType: String = "STREAM"
+)
+
+@Serializable
+data class MovieWatchAvailabilityDto(
+    val region: String = "US",
+    @SerialName("watch_page_url") val watchPageUrl: String? = null,
+    val providers: List<WatchProviderDto> = emptyList()
+)
+
+@Serializable
 data class MovieMediaDto(
     @SerialName("tmdb_id") val tmdbId: Int,
     @SerialName("media_category") val mediaCategory: String = "MOVIE",
@@ -42,7 +57,8 @@ data class MovieMediaDto(
     val director: String? = null,
     val cast: List<CastMemberDto> = emptyList(),
     @SerialName("trailer_url") val trailerUrl: String? = null,
-    @SerialName("number_of_seasons") val numberOfSeasons: Int? = null
+    @SerialName("number_of_seasons") val numberOfSeasons: Int? = null,
+    @SerialName("watch_availability") val watchAvailability: MovieWatchAvailabilityDto? = null
 )
 
 @Serializable
@@ -118,6 +134,7 @@ data class MusicTrackDto(
     val artist: String,
     val album: String? = null,
     @SerialName("artwork_url") val artworkUrl: String? = null,
+    @SerialName("preview_url") val previewUrl: String? = null,
     @SerialName("release_date") val releaseDate: String? = null,
     val genre: String? = null,
     @SerialName("external_links") val externalLinks: List<ExternalLinkDto> = emptyList(),
@@ -128,4 +145,39 @@ data class MusicTrackDto(
 data class MusicSearchResponseDto(
     val results: List<MusicTrackDto> = emptyList(),
     val notice: String? = null
+)
+
+@Serializable
+data class MusicDiscoverySourceDto(
+    val provider: String,
+    val url: String,
+    val kind: String = "STREAM"
+)
+
+@Serializable
+data class MusicDiscoveryResponseDto(
+    val title: String,
+    val artist: String,
+    val album: String? = null,
+    @SerialName("artwork_url") val artworkUrl: String? = null,
+    @SerialName("release_date") val releaseDate: String? = null,
+    val genre: String? = null,
+    @SerialName("preview_url") val previewUrl: String? = null,
+    @SerialName("playback_capability") val playbackCapability: String = "UNAVAILABLE",
+    val sources: List<MusicDiscoverySourceDto> = emptyList(),
+    @SerialName("availability_note") val availabilityNote: String = ""
+)
+
+@Serializable
+data class MovieDiscoveryResponseDto(
+    @SerialName("tmdb_id") val tmdbId: Int,
+    @SerialName("media_category") val mediaCategory: String = "MOVIE",
+    val title: String,
+    val region: String = "US",
+    @SerialName("watch_capability") val watchCapability: String = "UNAVAILABLE",
+    @SerialName("watch_page_url") val watchPageUrl: String? = null,
+    @SerialName("trailer_url") val trailerUrl: String? = null,
+    val providers: List<WatchProviderDto> = emptyList(),
+    @SerialName("availability_note") val availabilityNote: String = "",
+    val attribution: String = "Watch data powered by TMDB & JustWatch"
 )
