@@ -5,6 +5,10 @@ import {
   analyzeMovieAudioWithGemini,
   analyzeMovieFramesWithGemini,
 } from "../services/geminiService.js";
+import {
+  getMusicRecognitionStatus,
+  recognizeMusicAudio,
+} from "../services/musicRecognition/index.js";
 import { searchPublicMusicCatalog } from "../services/musicService.js";
 import {
   getPopularTmdbMovies,
@@ -50,12 +54,14 @@ function logUpstreamFailure(context: string, err: unknown): void {
 }
 
 apiRouter.get("/health", (_req, res) => {
+  const musicStatus = getMusicRecognitionStatus();
   res.json({
     status: "ok",
     services: {
       geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
       tmdbConfigured: Boolean(process.env.TMDB_API_READ_ACCESS_TOKEN || process.env.TMDB_API_KEY),
-      shazamTokenConfigured: Boolean(process.env.APPLE_DEVELOPER_TOKEN),
+      musicRecognitionConfigured: musicStatus.configured,
+      musicRecognitionProvider: musicStatus.provider,
     },
   });
 });
@@ -157,21 +163,32 @@ apiRouter.get("/tmdb/movie/:id/recommendations", async (req, res) => {
 });
 
 // --- Music Endpoints ---
-apiRouter.get("/music/shazam-token", recognitionRateLimiter, (_req, res) => {
-  const token = process.env.APPLE_DEVELOPER_TOKEN;
-  if (!token) {
-    res.json({
-      configured: false,
-      developer_token: null,
-      message: "Music recognition token is not configured on the backend.",
-    });
+apiRouter.get("/music/recognition-status", (_req, res) => {
+  res.json(getMusicRecognitionStatus());
+});
+
+apiRouter.post("/recognize/music", recognitionRateLimiter, async (req, res) => {
+  const parsed = movieAudioSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid music audio recognition payload." });
     return;
   }
-  res.json({
-    configured: true,
-    developer_token: token,
-    message: null,
-  });
+  try {
+    const result = await recognizeMusicAudio(
+      parsed.data.audio_base64,
+      parsed.data.mime_type
+    );
+    if (result.status === "not_configured") {
+      res.status(503).json(result);
+      return;
+    }
+    res.json(result);
+  } catch (err) {
+    logUpstreamFailure("recognize_music", err);
+    res.status(502).json({
+      error: "Failed to identify song through the music recognition service.",
+    });
+  }
 });
 
 apiRouter.get("/music/search", async (req, res) => {

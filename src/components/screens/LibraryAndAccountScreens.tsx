@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Camera,
@@ -380,6 +380,8 @@ export function FavouritesScreen({
 export function SearchExploreScreen({
   isOnline,
   recentSearches,
+  initialQuery = '',
+  initialTab = 'MOVIES',
   onBack,
   onSelectMovie,
   onSelectMusicTrack,
@@ -389,6 +391,8 @@ export function SearchExploreScreen({
 }: {
   isOnline: boolean;
   recentSearches: string[];
+  initialQuery?: string;
+  initialTab?: 'MOVIES' | 'TV' | 'MUSIC';
   onBack: () => void;
   onSelectMovie: (movie: MovieMedia) => void;
   onSelectMusicTrack: (track: MusicTrack) => void;
@@ -396,30 +400,32 @@ export function SearchExploreScreen({
   onRemoveRecentSearch: (q: string) => void;
   onClearRecentSearches: () => void;
 }) {
-  const [query, setQuery] = useState('');
-  const [tab, setTab] = useState<'MOVIES' | 'TV' | 'MUSIC'>('MOVIES');
+  const [query, setQuery] = useState(initialQuery);
+  const [tab, setTab] = useState<'MOVIES' | 'TV' | 'MUSIC'>(initialTab);
   const [simulatedSearchState, setSimulatedSearchState] = useState<'normal' | 'loading' | 'error'>(
     'normal'
   );
 
+  useEffect(() => {
+    setQuery(initialQuery);
+    setTab(initialTab);
+  }, [initialQuery, initialTab]);
+
   const trimmed = query.trim().toLowerCase();
   const isSearching = trimmed.length > 0;
 
+  const searchTokens = trimmed.split(/\s+/).filter(Boolean);
+
   const matchingMovies = SAMPLE_MOVIES.filter((m) => {
     const matchesCat = tab === 'TV' ? m.mediaCategory === 'TV' : m.mediaCategory === 'MOVIE';
-    return (
-      matchesCat &&
-      (m.title.toLowerCase().includes(trimmed) ||
-        m.genres.some((g) => g.toLowerCase().includes(trimmed)))
-    );
+    const haystack = `${m.title} ${m.overview} ${m.genres.join(' ')}`.toLowerCase();
+    return matchesCat && searchTokens.every((tok) => haystack.includes(tok));
   });
 
-  const matchingTracks = SAMPLE_MUSIC_TRACKS.filter(
-    (t) =>
-      t.title.toLowerCase().includes(trimmed) ||
-      t.artist.toLowerCase().includes(trimmed) ||
-      (t.genre && t.genre.toLowerCase().includes(trimmed))
-  );
+  const matchingTracks = SAMPLE_MUSIC_TRACKS.filter((t) => {
+    const haystack = `${t.title} ${t.artist} ${t.album ?? ''} ${t.genre ?? ''}`.toLowerCase();
+    return searchTokens.every((tok) => haystack.includes(tok));
+  });
 
   const hasResults =
     tab === 'MUSIC' ? matchingTracks.length > 0 : matchingMovies.length > 0;
@@ -525,7 +531,19 @@ export function SearchExploreScreen({
                 >
                   <button
                     type="button"
-                    onClick={() => setQuery(item)}
+                    onClick={() => {
+                      const qLower = item.trim().toLowerCase();
+                      const matchesTrack = SAMPLE_MUSIC_TRACKS.some((t) =>
+                        `${t.title} ${t.artist}`.toLowerCase().includes(qLower)
+                      );
+                      const matchesMovie = SAMPLE_MOVIES.some((m) =>
+                        m.title.toLowerCase().includes(qLower)
+                      );
+                      if (matchesTrack && !matchesMovie) {
+                        setTab('MUSIC');
+                      }
+                      setQuery(item);
+                    }}
                     className="text-xs font-medium text-[#0A1222] dark:text-white cursor-pointer pr-1.5"
                   >
                     {item}
@@ -595,39 +613,25 @@ export function SearchExploreScreen({
               onAction={() => setQuery('')}
             />
           )
-        ) : (
+        ) : tab === 'MUSIC' ? (
           <>
             <div className="space-y-2.5">
               <h2 className="text-base font-bold text-[#0A1222] dark:text-white">
-                Trending Now · Sample Catalog
+                Discover Music
               </h2>
-              <div className="flex gap-3 overflow-x-auto pb-1 preview-scroll">
-                {SAMPLE_MOVIES.map((movie) => (
+              <div className="flex flex-wrap gap-2">
+                {['Midnight', 'Synthwave', 'Solar', 'Velvet', 'Acoustic'].map((topic) => (
                   <button
-                    key={movie.tmdbId}
+                    key={topic}
                     type="button"
-                    onClick={() => onSelectMovie(movie)}
-                    className="w-32 shrink-0 rounded-2xl bg-white dark:bg-[#101829] border border-[#CFDBEE] dark:border-[#23324F] p-2 text-left hover:border-[#258BFF] transition-colors cursor-pointer"
+                    onClick={() => {
+                      setTab('MUSIC');
+                      setQuery(topic);
+                      onAddRecentSearch(topic);
+                    }}
+                    className="px-3 min-h-[36px] rounded-xl bg-white dark:bg-[#101829] border border-[#258BFF]/40 text-xs font-medium text-[#0A1222] dark:text-white hover:border-[#258BFF] transition-colors cursor-pointer"
                   >
-                    <div className="relative">
-                      <MediaArtwork
-                        imageUrl={movie.posterUrl}
-                        paletteSeed={movie.paletteSeed}
-                        category={movie.mediaCategory}
-                        title={movie.title}
-                        className="w-full h-40 rounded-xl"
-                      />
-                      <span className="absolute top-1.5 right-1.5 bg-[#080D18]/85 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md inline-flex items-center gap-0.5 tabular-nums">
-                        <Star className="w-2.5 h-2.5 fill-[#FFB020] text-[#FFB020]" />
-                        {movie.voteAverage.toFixed(1)}
-                      </span>
-                    </div>
-                    <p className="text-xs font-semibold text-[#0A1222] dark:text-white truncate mt-2">
-                      {movie.title}
-                    </p>
-                    <p className="text-[11px] text-[#258BFF] dark:text-[#40D9FF]">
-                      {movie.releaseYear}
-                    </p>
+                    {topic}
                   </button>
                 ))}
               </div>
@@ -635,7 +639,7 @@ export function SearchExploreScreen({
 
             <div className="space-y-2.5">
               <h2 className="text-base font-bold text-[#0A1222] dark:text-white">
-                Sample Music Catalog
+                Popular Songs · Sample Catalog
               </h2>
               <div className="space-y-2 @md:grid @md:grid-cols-2 @md:gap-3 @md:space-y-0">
                 {SAMPLE_MUSIC_TRACKS.map((track) => (
@@ -653,9 +657,47 @@ export function SearchExploreScreen({
               </div>
             </div>
           </>
+        ) : (
+          <div className="space-y-2.5">
+            <h2 className="text-base font-bold text-[#0A1222] dark:text-white">
+              {tab === 'TV' ? 'Trending TV Shows · Sample Catalog' : 'Trending Now · Sample Catalog'}
+            </h2>
+            <div className="flex gap-3 overflow-x-auto pb-1 preview-scroll">
+              {SAMPLE_MOVIES.filter((m) =>
+                tab === 'TV' ? m.mediaCategory === 'TV' : m.mediaCategory === 'MOVIE'
+              ).map((movie) => (
+                <button
+                  key={movie.tmdbId}
+                  type="button"
+                  onClick={() => onSelectMovie(movie)}
+                  className="w-32 shrink-0 rounded-2xl bg-white dark:bg-[#101829] border border-[#CFDBEE] dark:border-[#23324F] p-2 text-left hover:border-[#258BFF] transition-colors cursor-pointer"
+                >
+                  <div className="relative">
+                    <MediaArtwork
+                      imageUrl={movie.posterUrl}
+                      paletteSeed={movie.paletteSeed}
+                      category={movie.mediaCategory}
+                      title={movie.title}
+                      className="w-full h-40 rounded-xl"
+                    />
+                    <span className="absolute top-1.5 right-1.5 bg-[#080D18]/85 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md inline-flex items-center gap-0.5 tabular-nums">
+                      <Star className="w-2.5 h-2.5 fill-[#FFB020] text-[#FFB020]" />
+                      {movie.voteAverage.toFixed(1)}
+                    </span>
+                  </div>
+                  <p className="text-xs font-semibold text-[#0A1222] dark:text-white truncate mt-2">
+                    {movie.title}
+                  </p>
+                  <p className="text-[11px] text-[#258BFF] dark:text-[#40D9FF]">
+                    {movie.releaseYear}
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
         )}
 
-        <TmdbAttributionFooter />
+        {tab !== 'MUSIC' && <TmdbAttributionFooter />}
       </div>
     </div>
   );
@@ -1109,11 +1151,11 @@ export function SettingsScreen({
           <SettingsRow
             icon={<FileText className="w-4 h-4 text-[#258BFF]" />}
             title="Terms & Conditions"
-            subtitle="Usage terms, TMDB & ShazamKit attribution"
+            subtitle="Usage terms, TMDB & recognition attribution"
             onClick={() =>
               setInfoModal({
                 title: 'Terms & Conditions',
-                body: 'Movie and TV metadata is powered by TMDB (not endorsed or certified by TMDB). Audio music recognition uses Apple ShazamKit when credentials are configured.',
+                body: 'Movie and TV metadata is powered by TMDB (not endorsed or certified by TMDB). Audio music recognition uses SoundScene’s independent backend acoustic fingerprinting service.',
               })
             }
           />
@@ -1135,7 +1177,7 @@ export function SettingsScreen({
             onClick={() =>
               setInfoModal({
                 title: 'About SoundScene',
-                body: 'Discover What You’re Hearing. Identify What You’re Watching. Built natively for Android with Kotlin, Jetpack Compose, Material 3, CameraX, Room, Hilt, Firebase, TMDB, ShazamKit, and Gemini.',
+                body: 'Discover What You’re Hearing. Identify What You’re Watching. Built natively for Android with Kotlin, Jetpack Compose, Material 3, CameraX, Room, Hilt, Firebase, TMDB, backend audio fingerprinting, and Gemini.',
               })
             }
           />

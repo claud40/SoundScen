@@ -7,7 +7,7 @@ enum class MediaCategory(val label: String) {
 }
 
 enum class RecognitionMethod(val label: String) {
-    SHAZAM_AUDIO("ShazamKit Audio Fingerprint"),
+    AUDIO_FINGERPRINT("Acoustic Fingerprint"),
     MOVIE_AUDIO("Audio Dialogue & Score Analysis"),
     MOVIE_VISUAL("Visual Scene Recognition"),
     MANUAL_SEARCH("Search & Explore")
@@ -54,7 +54,7 @@ data class MusicTrack(
     val lyricsAttributionNote: String? = null,
     val licensedLyricsSnippet: String? = null,
     val externalLinks: List<ExternalListenLink> = emptyList(),
-    val shazamIsrc: String? = null,
+    val isrc: String? = null,
     val confidence: RecognitionConfidence = RecognitionConfidence.CONFIRMED,
     val recognisedAtMillis: Long = System.currentTimeMillis()
 )

@@ -16,7 +16,7 @@ data class RecognisedMusicEntity(
     val artworkUrl: String?,
     val releaseDate: String?,
     val genre: String?,
-    val shazamIsrc: String?,
+    val isrc: String?,
     val confidence: String,
     val recognitionMethod: String,
     val externalLinksJson: String,

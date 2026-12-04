@@ -5,8 +5,8 @@ import com.soundscene.app.data.remote.api.SoundSceneBackendApi
 import com.soundscene.app.domain.model.MusicTrack
 import com.soundscene.app.domain.repository.MusicIdentificationState
 import com.soundscene.app.domain.repository.MusicRecognitionRepository
-import com.soundscene.app.recognition.music.ShazamKitBridge
-import com.soundscene.app.recognition.music.ShazamMatchOutcome
+import com.soundscene.app.recognition.music.MusicFingerprintEngine
+import com.soundscene.app.recognition.music.MusicMatchOutcome
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.awaitClose
@@ -19,7 +19,7 @@ import javax.inject.Singleton
 
 @Singleton
 class MusicRecognitionRepositoryImpl @Inject constructor(
-    private val shazamKitBridge: ShazamKitBridge,
+    private val fingerprintEngine: MusicFingerprintEngine,
     private val backendApi: SoundSceneBackendApi,
     private val musicDao: RecognisedMusicDao,
     private val discoveryHistoryRepository: DiscoveryHistoryRepositoryImpl
@@ -27,71 +27,43 @@ class MusicRecognitionRepositoryImpl @Inject constructor(
 
     private var activeJob: Job? = null
 
-    override val isShazamSdkAvailable: Boolean
-        get() = shazamKitBridge.isShazamSdkAvailable
-
     override fun identifyMusic(): Flow<MusicIdentificationState> = channelFlow {
         activeJob?.cancel()
         val job = launch(Dispatchers.IO) {
             send(MusicIdentificationState.Listening(elapsedSeconds = 0, amplitudeLevel = 0.1f))
 
-            if (!shazamKitBridge.isShazamSdkAvailable) {
-                send(
-                    MusicIdentificationState.ConfigurationRequired(
-                        reason = "ShazamKit Android SDK (.aar) is required in app/libs/ for live audio fingerprinting.",
-                        setupGuidePath = "docs/SHAZAMKIT_SETUP.md"
-                    )
-                )
-                return@launch
-            }
-
-            val tokenResult = runCatching { backendApi.getShazamDeveloperToken() }
-            val tokenDto = tokenResult.getOrNull()
-            if (tokenResult.isFailure || tokenDto == null) {
-                val errMsg = tokenResult.exceptionOrNull()?.toReadableNetworkError()
-                    ?: "Could not reach backend to retrieve ShazamKit token."
-                send(MusicIdentificationState.Error(errMsg, isNetworkError = true))
-                return@launch
-            }
-
-            if (!tokenDto.configured || tokenDto.developerToken.isNullOrBlank()) {
-                send(
-                    MusicIdentificationState.ConfigurationRequired(
-                        reason = tokenDto.message
-                            ?: "Apple ShazamKit developer token is not configured on the backend.",
-                        setupGuidePath = "docs/SHAZAMKIT_SETUP.md"
-                    )
-                )
-                return@launch
-            }
-
-            val outcome = shazamKitBridge.recognizeWithShazamKit(
-                developerToken = tokenDto.developerToken,
+            val outcome = fingerprintEngine.recognizeFromMicrophone(
                 onListeningProgress = { elapsed, amp ->
                     trySend(MusicIdentificationState.Listening(elapsed, amp))
+                },
+                onUploadingForMatch = {
+                    trySend(MusicIdentificationState.Matching)
                 }
             )
 
-            send(MusicIdentificationState.Matching)
-
             when (outcome) {
-                is ShazamMatchOutcome.Matched -> {
+                is MusicMatchOutcome.Matched -> {
                     discoveryHistoryRepository.saveMusicDiscovery(outcome.track)
                     send(MusicIdentificationState.Matched(outcome.track))
                 }
-                is ShazamMatchOutcome.NoMatch -> {
+                is MusicMatchOutcome.NoMatch -> {
                     send(MusicIdentificationState.NoMatch(outcome.reason))
                 }
-                is ShazamMatchOutcome.SdkUnavailable -> {
+                is MusicMatchOutcome.ProviderNotConfigured -> {
                     send(
                         MusicIdentificationState.ConfigurationRequired(
                             reason = outcome.reason,
-                            setupGuidePath = "docs/SHAZAMKIT_SETUP.md"
+                            setupGuidePath = "docs/API_CONFIGURATION.md"
                         )
                     )
                 }
-                is ShazamMatchOutcome.Failed -> {
-                    send(MusicIdentificationState.Error(outcome.error))
+                is MusicMatchOutcome.Failed -> {
+                    send(
+                        MusicIdentificationState.Error(
+                            message = outcome.error,
+                            isNetworkError = outcome.isNetworkError
+                        )
+                    )
                 }
             }
         }

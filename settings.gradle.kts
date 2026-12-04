@@ -17,10 +17,6 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // Local repository for ShazamKit Android SDK AAR when supplied by developer
-        flatDir {
-            dirs("app/libs")
-        }
     }
 }
 

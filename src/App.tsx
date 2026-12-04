@@ -124,6 +124,10 @@ export default function App() {
   const [moviePhase, setMoviePhase] = useState<MovieScanPhase>('hub');
   const [movieElapsed, setMovieElapsed] = useState(0);
   const [capturedFrames, setCapturedFrames] = useState<string[]>([SAMPLE_CAMERA_SCENE_URL]);
+  const [searchSeed, setSearchSeed] = useState<{
+    query: string;
+    tab: 'MOVIES' | 'TV' | 'MUSIC';
+  }>({ query: '', tab: 'MOVIES' });
   const [vidMateScenario, setVidMateScenario] =
     useState<VidMatePreviewScenario>('unsupported-api');
 
@@ -171,6 +175,9 @@ export default function App() {
   );
 
   const navigateTo = (route: PreviewRoute) => {
+    if (route === 'search') {
+      setSearchSeed({ query: '', tab: 'MOVIES' });
+    }
     setRouteStack((prev) => {
       if (BOTTOM_TAB_ROUTES.some((b) => b.route === route)) {
         return [route];
@@ -178,6 +185,11 @@ export default function App() {
       if (prev[prev.length - 1] === route) return prev;
       return [...prev, route];
     });
+  };
+
+  const openSearch = (query = '', tab: 'MOVIES' | 'TV' | 'MUSIC' = 'MOVIES') => {
+    setSearchSeed({ query, tab });
+    setRouteStack((prev) => (prev[prev.length - 1] === 'search' ? prev : [...prev, 'search']));
   };
 
   const navigateBack = () => {
@@ -289,7 +301,7 @@ export default function App() {
         addDiscovery({
           id: `disc_${Date.now()}`,
           mediaCategory: 'MUSIC',
-          recognitionMethod: 'SHAZAM_AUDIO',
+          recognitionMethod: 'AUDIO_FINGERPRINT',
           confidence: nextTrack.confidence,
           title: nextTrack.title,
           subtitle: nextTrack.artist,
@@ -458,7 +470,7 @@ export default function App() {
               setSettings((s) => ({ ...s, micGranted: true }));
               setMusicPhase('idle');
             }}
-            onOpenSearch={() => navigateTo('search')}
+            onOpenSearch={() => openSearch('', 'MUSIC')}
             onPhaseChange={setMusicPhase}
           />
         );
@@ -511,6 +523,7 @@ export default function App() {
               navigateTo('music');
               setMusicPhase('idle');
             }}
+            onSearchTrack={(trackQuery) => openSearch(trackQuery, 'MUSIC')}
             onToggleFavourite={() => toggleFavouriteTrack(selectedTrack)}
             onShare={(msg) => showToast(`Share sheet: "${msg}"`)}
             onOpenExternal={(provider) =>
@@ -609,6 +622,8 @@ export default function App() {
           <SearchExploreScreen
             isOnline={isOnline}
             recentSearches={recentSearches}
+            initialQuery={searchSeed.query}
+            initialTab={searchSeed.tab}
             onBack={navigateBack}
             onSelectMovie={(movie) => {
               setSelectedMovie(movie);
@@ -885,8 +900,8 @@ export default function App() {
                     ['idle', 'Idle'],
                     ['listening', 'Listening'],
                     ['matching', 'Loading'],
-                    ['no-match', 'Empty / No Match'],
-                    ['config-required', 'ShazamKit Info'],
+                    ['no-match', 'Song Not Found'],
+                    ['config-required', 'Provider Not Configured'],
                     ['error', 'Error'],
                   ] as const
                 ).map(([phase, label]) => (

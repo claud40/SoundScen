@@ -24,12 +24,12 @@ export const SAMPLE_MUSIC_TRACKS: MusicTrack[] = [
     releaseDate: '2025-09-14',
     genre: 'Electronic Synthwave',
     lyricsNote:
-      'Sample preview metadata. Licensed lyrics appear when returned by an authorised ShazamKit or music metadata partner.',
+      'Sample preview metadata. Licensed lyrics appear when returned by an authorised music metadata partner.',
     externalLinks: [
       { provider: 'Apple Music', url: 'https://music.apple.com' },
       { provider: 'Spotify', url: 'https://open.spotify.com' },
     ],
-    shazamIsrc: 'SAMPLE-US-SS1-25-00104',
+    isrc: 'SAMPLE-US-SS1-25-00104',
     confidence: 'CONFIRMED',
     recognisedAtMillis: NOW - 2 * HOUR,
     isSampleData: true,
@@ -49,7 +49,7 @@ export const SAMPLE_MUSIC_TRACKS: MusicTrack[] = [
       { provider: 'Apple Music', url: 'https://music.apple.com' },
       { provider: 'YouTube Music', url: 'https://music.youtube.com' },
     ],
-    shazamIsrc: 'SAMPLE-GB-SS2-24-00819',
+    isrc: 'SAMPLE-GB-SS2-24-00819',
     confidence: 'CONFIRMED',
     recognisedAtMillis: NOW - 1 * DAY,
     isSampleData: true,
@@ -65,7 +65,7 @@ export const SAMPLE_MUSIC_TRACKS: MusicTrack[] = [
     lyricsNote:
       'Sample preview track. No external audio credentials are required during UI preview.',
     externalLinks: [{ provider: 'Spotify', url: 'https://open.spotify.com' }],
-    shazamIsrc: 'SAMPLE-DE-SS3-25-00412',
+    isrc: 'SAMPLE-DE-SS3-25-00412',
     confidence: 'PROBABLE',
     recognisedAtMillis: NOW - 3 * DAY,
     isSampleData: true,
@@ -215,7 +215,7 @@ export const INITIAL_DISCOVERIES: DiscoveryRecord[] = [
   {
     id: 'disc_1',
     mediaCategory: 'MUSIC',
-    recognitionMethod: 'SHAZAM_AUDIO',
+    recognitionMethod: 'AUDIO_FINGERPRINT',
     confidence: 'CONFIRMED',
     title: SAMPLE_MUSIC_TRACKS[0].title,
     subtitle: SAMPLE_MUSIC_TRACKS[0].artist,
@@ -243,7 +243,7 @@ export const INITIAL_DISCOVERIES: DiscoveryRecord[] = [
   {
     id: 'disc_3',
     mediaCategory: 'MUSIC',
-    recognitionMethod: 'SHAZAM_AUDIO',
+    recognitionMethod: 'AUDIO_FINGERPRINT',
     confidence: 'CONFIRMED',
     title: SAMPLE_MUSIC_TRACKS[1].title,
     subtitle: SAMPLE_MUSIC_TRACKS[1].artist,
@@ -318,7 +318,7 @@ export const SCREEN_SOURCE_MAP: Record<
   music: {
     file: 'ui/screens/music/MusicRecognitionScreen.kt',
     viewModel: 'MusicRecognitionViewModel',
-    summary: 'Live acoustic waveform, multi-ring pulse orb, permission rationale, and ShazamKit boundary.',
+    summary: 'Live AudioRecord waveform, multi-ring pulse orb, permission rationale, and independent backend fingerprinting.',
   },
   movies: {
     file: 'ui/screens/movie/MovieRecognitionScreen.kt',

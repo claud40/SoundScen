@@ -21,7 +21,7 @@ export type RecognitionConfidence =
   | 'INCONCLUSIVE';
 
 export type RecognitionMethod =
-  | 'SHAZAM_AUDIO'
+  | 'AUDIO_FINGERPRINT'
   | 'MOVIE_AUDIO'
   | 'MOVIE_VISUAL'
   | 'MANUAL_SEARCH';
@@ -55,7 +55,7 @@ export interface MusicTrack {
   genre?: string;
   lyricsNote: string;
   externalLinks: Array<{ provider: string; url: string }>;
-  shazamIsrc?: string;
+  isrc?: string;
   confidence: RecognitionConfidence;
   recognisedAtMillis: number;
   isSampleData: boolean;

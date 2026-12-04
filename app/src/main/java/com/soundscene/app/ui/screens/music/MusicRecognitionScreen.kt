@@ -148,7 +148,7 @@ fun MusicRecognitionScreen(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Hold your device near the audio source to match songs via ShazamKit.",
+                    text = "Hold your device near the audio source to identify songs with SoundScene acoustic recognition.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -213,6 +213,16 @@ fun MusicRecognitionScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
+                                    Spacer(modifier = Modifier.height(20.dp))
+                                    OutlinedButton(
+                                        onClick = onOpenMusicSearch,
+                                        shape = RoundedCornerShape(12.dp),
+                                        modifier = Modifier.height(46.dp)
+                                    ) {
+                                        Icon(Icons.Rounded.Search, contentDescription = null)
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text("Search Music Manually")
+                                    }
                                 }
 
                                 is MusicIdentificationState.Listening -> {
@@ -292,7 +302,7 @@ fun MusicRecognitionScreen(
                                 is MusicIdentificationState.NoMatch -> {
                                     EmptyStateView(
                                         icon = Icons.Rounded.MusicOff,
-                                        title = "No Match Found",
+                                        title = "Song Not Found",
                                         subtitle = current.message,
                                         actionLabel = "Try Again",
                                         onAction = { viewModel.startListening() }
@@ -329,7 +339,7 @@ fun MusicRecognitionScreen(
                                             )
                                             Spacer(modifier = Modifier.height(12.dp))
                                             Text(
-                                                text = "ShazamKit Setup Required",
+                                                text = "Music Recognition Setup Required",
                                                 style = MaterialTheme.typography.titleLarge,
                                                 fontWeight = FontWeight.Bold,
                                                 textAlign = TextAlign.Center

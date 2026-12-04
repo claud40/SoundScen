@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -80,6 +81,7 @@ fun MusicResultScreen(
     trackId: String,
     onBack: () -> Unit,
     onRetry: () -> Unit,
+    onSearchTrack: (String) -> Unit,
     viewModel: MusicRecognitionViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -257,6 +259,20 @@ fun MusicResultScreen(
                     }
                 }
 
+                Spacer(modifier = Modifier.height(10.dp))
+
+                OutlinedButton(
+                    onClick = { onSearchTrack("${currentTrack.title} ${currentTrack.artist}") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Icon(Icons.Rounded.Search, contentDescription = null)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Search Song")
+                }
+
                 Spacer(modifier = Modifier.height(18.dp))
 
                 VidMateDownloadSection(
@@ -365,7 +381,7 @@ fun MusicResultScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("Confidence: ${currentTrack.confidence.label}")
                         Text("Discovered: ${DateFormat.getDateTimeInstance().format(Date(currentTrack.recognisedAtMillis))}")
-                        currentTrack.shazamIsrc?.let { Text("ISRC: $it") }
+                        currentTrack.isrc?.let { Text("ISRC: $it") }
                         currentTrack.genre?.let { Text("Genre: $it") }
                     }
                 },

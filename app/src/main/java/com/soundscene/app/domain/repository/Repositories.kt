@@ -24,7 +24,6 @@ sealed interface MusicIdentificationState {
 }
 
 interface MusicRecognitionRepository {
-    val isShazamSdkAvailable: Boolean
     fun identifyMusic(): Flow<MusicIdentificationState>
     suspend fun cancelIdentification()
     suspend fun searchMusic(query: String): Result<List<MusicTrack>>

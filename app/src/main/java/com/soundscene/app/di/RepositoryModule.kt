@@ -16,6 +16,8 @@ import com.soundscene.app.domain.repository.MusicRecognitionRepository
 import com.soundscene.app.domain.repository.SearchHistoryRepository
 import com.soundscene.app.domain.repository.SettingsRepository
 import com.soundscene.app.domain.repository.TmdbRepository
+import com.soundscene.app.recognition.music.BackendMusicFingerprintEngine
+import com.soundscene.app.recognition.music.MusicFingerprintEngine
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -25,6 +27,12 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindMusicFingerprintEngine(
+        impl: BackendMusicFingerprintEngine
+    ): MusicFingerprintEngine
 
     @Binds
     @Singleton

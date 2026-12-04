@@ -2,16 +2,18 @@
 
 **"Discover What You're Hearing. Identify What You're Watching."**
 
-SoundScene is a genuine native Android application built with **Kotlin**, **Jetpack Compose**, **Material 3**, **Hilt**, **Room**, **CameraX**, **Android AudioRecord**, **Retrofit**, **DataStore**, **Firebase Authentication & Firestore**, **TMDB**, **ShazamKit**, and a secure **Node.js / Express + Gemini API** backend.
+SoundScene is a genuine native Android application built with **Kotlin**, **Jetpack Compose**, **Material 3**, **Hilt**, **Room**, **CameraX**, **Android AudioRecord**, **Retrofit**, **DataStore**, **Firebase Authentication & Firestore**, **TMDB**, and a secure **Node.js / Express + Gemini API + Audio Fingerprinting** backend.
 
 ---
 
 ## Key Features
 
-- **Music Recognition (`MusicRecognitionScreen`, `MusicResultScreen`)**:
-  - Live microphone recording (`AudioRecord`) with real-time RMS waveform visualization.
-  - Clean `ShazamKitBridge` supporting Apple's official `shazamkit-android-*.aar` without fabricating results when unconfigured.
-  - Complete match details: artwork, release date, genre, external listening links, share sheet, favourites, and legal lyrics notice.
+- **Independent Music Recognition (`MusicRecognitionScreen`, `MusicResultScreen`)**:
+  - Live microphone recording (`AudioSampleRecorder` powered by Android `AudioRecord`) with real-time RMS waveform visualization.
+  - Modular recognition architecture separating recording (`AudioSampleRecorder`), network transport (`BackendMusicFingerprintEngine`), and response validation (`MusicRecognitionResultProcessor`).
+  - Replaceable backend audio fingerprinting providers supporting **AudD** and **ACRCloud** with zero API credentials embedded in the Android APK.
+  - Honest developer setup prompt when fingerprinting keys are not yet configured, and `"Song Not Found"` retry / manual search flow when no match is returned.
+  - Complete match details: artwork, album, release date, genre, external listening links, share sheet, favourites, song search, and authorised VidMate download lookup.
 - **Movie & TV Recognition (`MovieRecognitionScreen`, `MovieResultScreen`, `MovieDetailsScreen`)**:
   - **Visual Scene Mode (CameraX)**: Capture 1–4 frames from a live camera preview or select images from your gallery, review/retake frames, and analyze visual clues with Gemini multimodal vision + TMDB verification.
   - **Audio Dialogue Mode**: Capture an 8-second audio sample, transcribe dialogue (`gemini-3.5-transcribe`), analyze distinctive cues (`gemini-4-hydrogen`), and retrieve candidate films/shows from TMDB with honest confidence badges (`Confirmed Match`, `Probable Match`, `AI-Assisted Possible Match`, `Inconclusive`).
@@ -33,28 +35,27 @@ SoundScene is a genuine native Android application built with **Kotlin**, **Jetp
 .
 ├── app/                                # Native Android application (com.soundscene.app)
 │   ├── build.gradle.kts
-│   ├── libs/                           # Drop official shazamkit-android-*.aar here
 │   ├── google-services.json.template   # Template linked to provisioned Firebase project
 │   └── src/
 │       ├── main/java/com/soundscene/app/
 │       │   ├── data/                   # Room DB, DataStore, Retrofit DTOs, Repositories
-│       │   ├── di/                     # Hilt modules (Database, Network, Firebase, Repository)
+│       │   ├── di/                     # Hilt modules (Database, Network, Firebase, Repository, Download)
 │       │   ├── domain/                 # Pure Kotlin models & repository interfaces
-│       │   ├── recognition/            # AudioRecord, ShazamKitBridge, MovieAudio/Visual recognizers
+│       │   ├── downloads/              # Modular VidMate integration
+│       │   ├── recognition/            # AudioRecord, BackendMusicFingerprintEngine, Movie recognizers
 │       │   ├── ui/                     # Theme, Components, Navigation & 12 Compose Screens
 │       │   └── utils/                  # PermissionHelper & NetworkMonitor
-│       ├── test/                       # JVM Unit Tests (ViewModels, Repositories, MockWebServer)
+│       ├── test/                       # JVM Unit Tests (ViewModels, Processors, Repositories)
 │       └── androidTest/                # Instrumented Room DB & Compose UI Navigation Tests
 ├── backend/                            # Secure Node.js / Express / TypeScript Cloud Run backend
 │   ├── src/
 │   │   ├── middleware/security.ts      # Rate limiting, safe logging, Firebase ID token check
 │   │   ├── routes/apiRoutes.ts         # /api/v1/tmdb/*, /api/v1/recognize/*, /api/v1/music/*
-│   │   └── services/                   # Gemini (@google/genai), TMDB, Music Search services
+│   │   └── services/                   # musicRecognition (AudD/ACRCloud), Gemini, TMDB, Music Search
 │   ├── Dockerfile
 │   └── .env.example
 ├── docs/
 │   ├── API_CONFIGURATION.md
-│   ├── SHAZAMKIT_SETUP.md
 │   └── TESTING_GUIDE.md
 ├── gradle/libs.versions.toml
 ├── firebase-blueprint.json
@@ -84,5 +85,4 @@ SoundScene is a genuine native Android application built with **Kotlin**, **Jetp
 ## Related Guides
 
 - [API & Backend Configuration Guide](docs/API_CONFIGURATION.md)
-- [ShazamKit Android SDK Setup Guide](docs/SHAZAMKIT_SETUP.md)
 - [Testing Guide](docs/TESTING_GUIDE.md)

@@ -6,8 +6,10 @@ import com.soundscene.app.data.remote.dto.MovieListResponseDto
 import com.soundscene.app.data.remote.dto.MovieMediaDto
 import com.soundscene.app.data.remote.dto.MovieRecognitionResponseDto
 import com.soundscene.app.data.remote.dto.MovieVisualRecognitionRequestDto
+import com.soundscene.app.data.remote.dto.MusicRecognitionRequestDto
+import com.soundscene.app.data.remote.dto.MusicRecognitionResponseDto
 import com.soundscene.app.data.remote.dto.MusicSearchResponseDto
-import com.soundscene.app.data.remote.dto.ShazamTokenResponseDto
+import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -49,8 +51,10 @@ interface SoundSceneBackendApi {
         @Body request: MovieVisualRecognitionRequestDto
     ): MovieRecognitionResponseDto
 
-    @GET("api/v1/music/shazam-token")
-    suspend fun getShazamDeveloperToken(): ShazamTokenResponseDto
+    @POST("api/v1/recognize/music")
+    suspend fun recognizeMusic(
+        @Body request: MusicRecognitionRequestDto
+    ): Response<MusicRecognitionResponseDto>
 
     @GET("api/v1/music/search")
     suspend fun searchMusic(@Query("query") query: String): MusicSearchResponseDto

@@ -18,7 +18,3 @@
 -keepattributes Exceptions
 -dontwarn okio.**
 -dontwarn javax.annotation.**
-
-# ShazamKit (when AAR is added)
--keep class com.shazam.shazamkit.** { *; }
--dontwarn com.shazam.shazamkit.**

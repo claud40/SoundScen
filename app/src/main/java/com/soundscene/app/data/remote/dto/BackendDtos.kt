@@ -2,6 +2,7 @@ package com.soundscene.app.data.remote.dto
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 @Serializable
 data class ApiErrorDto(
@@ -13,7 +14,7 @@ data class ApiErrorDto(
 @Serializable
 data class HealthResponseDto(
     val status: String,
-    val services: Map<String, Boolean> = emptyMap()
+    val services: Map<String, JsonElement> = emptyMap()
 )
 
 @Serializable
@@ -88,9 +89,19 @@ data class MovieRecognitionResponseDto(
 )
 
 @Serializable
-data class ShazamTokenResponseDto(
-    val configured: Boolean,
-    @SerialName("developer_token") val developerToken: String? = null,
+data class MusicRecognitionRequestDto(
+    @SerialName("audio_base64") val audioBase64: String,
+    @SerialName("mime_type") val mimeType: String = "audio/wav",
+    @SerialName("duration_seconds") val durationSeconds: Int = 8
+)
+
+@Serializable
+data class MusicRecognitionResponseDto(
+    val status: String,
+    val configured: Boolean = true,
+    val provider: String? = null,
+    val confidence: String = "CONFIRMED",
+    val track: MusicTrackDto? = null,
     val message: String? = null
 )
 

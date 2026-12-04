@@ -64,9 +64,11 @@ fun parseConfidence(value: String): RecognitionConfidence =
     runCatching { RecognitionConfidence.valueOf(value.uppercase()) }
         .getOrDefault(RecognitionConfidence.INCONCLUSIVE)
 
-fun parseMethod(value: String): RecognitionMethod =
-    runCatching { RecognitionMethod.valueOf(value.uppercase()) }
+fun parseMethod(value: String): RecognitionMethod = when {
+    value.equals("SHAZAM_AUDIO", ignoreCase = true) -> RecognitionMethod.AUDIO_FINGERPRINT
+    else -> runCatching { RecognitionMethod.valueOf(value.uppercase()) }
         .getOrDefault(RecognitionMethod.MOVIE_VISUAL)
+}
 
 fun MovieCandidateDto.toDomain(): MovieCandidate = MovieCandidate(
     media = media.toDomain(),
@@ -94,11 +96,11 @@ fun MusicTrackDto.toDomain(): MusicTrack = MusicTrack(
     releaseDate = releaseDate,
     genre = genre,
     externalLinks = externalLinks.map { ExternalListenLink(it.provider, it.url) },
-    shazamIsrc = isrc,
+    isrc = isrc,
     confidence = RecognitionConfidence.CONFIRMED
 )
 
-fun MusicTrack.toEntity(method: RecognitionMethod = RecognitionMethod.SHAZAM_AUDIO): RecognisedMusicEntity {
+fun MusicTrack.toEntity(method: RecognitionMethod = RecognitionMethod.AUDIO_FINGERPRINT): RecognisedMusicEntity {
     val serializedLinks = mapperJson.encodeToString(
         externalLinks.map { ExternalLinkSerialized(it.provider, it.url) }
     )
@@ -110,7 +112,7 @@ fun MusicTrack.toEntity(method: RecognitionMethod = RecognitionMethod.SHAZAM_AUD
         artworkUrl = artworkUrl,
         releaseDate = releaseDate,
         genre = genre,
-        shazamIsrc = shazamIsrc,
+        isrc = isrc,
         confidence = confidence.name,
         recognitionMethod = method.name,
         externalLinksJson = serializedLinks,
@@ -133,7 +135,7 @@ fun RecognisedMusicEntity.toMusicTrack(): MusicTrack {
         releaseDate = releaseDate,
         genre = genre,
         externalLinks = links,
-        shazamIsrc = shazamIsrc,
+        isrc = isrc,
         confidence = parseConfidence(confidence),
         recognisedAtMillis = recognisedAtMillis
     )

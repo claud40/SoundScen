@@ -17,7 +17,12 @@ sealed class Screen(val route: String) {
     }
     data object Discoveries : Screen("discoveries")
     data object Favourites : Screen("favourites")
-    data object Search : Screen("search")
+    data object Search : Screen("search?query={query}&tab={tab}") {
+        fun createRoute(query: String? = null, tab: String = "MOVIES"): String {
+            val encodedQuery = if (query.isNullOrBlank()) "" else android.net.Uri.encode(query)
+            return "search?query=$encodedQuery&tab=$tab"
+        }
+    }
     data object Profile : Screen("profile")
     data object Settings : Screen("settings")
 }

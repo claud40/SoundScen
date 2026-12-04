@@ -60,7 +60,7 @@ export function MusicRecognitionScreen({
       <div className="px-4 min-[360px]:px-5 @md:px-7 pt-6 pb-8 flex flex-col items-center text-center flex-1">
         <h1 className="text-2xl font-bold text-[#0A1222] dark:text-white">Identify Music</h1>
         <p className="text-sm text-slate-600 dark:text-[#9AA8C7] mt-1.5 max-w-xs">
-          Hold your device near the audio source to match songs via ShazamKit.
+          Hold your device near the audio source to identify songs with SoundScene acoustic recognition.
         </p>
 
         <div className="my-auto w-full max-w-md py-4 min-[380px]:py-6 flex flex-col items-center">
@@ -93,6 +93,14 @@ export function MusicRecognitionScreen({
               <div className="mt-4">
                 <SampleNoticeInline />
               </div>
+              <button
+                type="button"
+                onClick={onOpenSearch}
+                className="mt-4 min-h-[42px] px-4 py-2 rounded-xl border border-[#CFDBEE] dark:border-[#23324F] bg-white dark:bg-[#101829] text-xs font-semibold text-[#0A1222] dark:text-white inline-flex items-center gap-2 hover:border-[#258BFF] transition-colors cursor-pointer"
+              >
+                <Search className="w-4 h-4 text-[#258BFF] dark:text-[#40D9FF]" />
+                <span>Search Music Manually</span>
+              </button>
             </>
           )}
 
@@ -142,7 +150,7 @@ export function MusicRecognitionScreen({
             <div className="w-full space-y-3">
               <EmptyStateView
                 icon={<Music2 className="w-8 h-8" />}
-                title="No Match Found"
+                title="Song Not Found"
                 subtitle="No clear match was returned for this sample clip. Move closer to the audio source or search manually."
                 actionLabel="Try Again"
                 onAction={onStartListening}
@@ -162,11 +170,12 @@ export function MusicRecognitionScreen({
             <div className="w-full rounded-2xl bg-white dark:bg-[#101829] border border-[#40D9FF]/35 p-5 text-center">
               <Info className="w-8 h-8 text-[#40D9FF] mx-auto mb-3" />
               <h3 className="text-lg font-bold text-[#0A1222] dark:text-white mb-2">
-                ShazamKit Setup Required
+                Music Recognition Setup Required
               </h3>
               <p className="text-xs text-slate-600 dark:text-[#9AA8C7] leading-relaxed mb-5">
-                Live acoustic matching requires Apple ShazamKit Android SDK credentials and a backend
-                developer token. In this preview you can test sample matches or search tracks directly.
+                Configure an independent backend audio fingerprinting provider (AUDD_API_TOKEN or
+                ACRCloud keys in backend/.env) for live microphone matching. In this preview you can
+                run sample recognition or search songs directly.
               </p>
               <div className="flex flex-col min-[340px]:flex-row gap-2.5">
                 <button

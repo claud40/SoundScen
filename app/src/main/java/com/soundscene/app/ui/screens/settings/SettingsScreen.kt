@@ -283,7 +283,7 @@ fun SettingsScreen(
                     SettingsActionRow(
                         icon = Icons.Rounded.Description,
                         title = "Terms & Conditions",
-                        subtitle = "Usage terms, TMDB & ShazamKit attribution",
+                        subtitle = "Usage terms, TMDB & recognition attribution",
                         onClick = { activeDialog = SettingsDialogType.TERMS }
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
@@ -342,7 +342,7 @@ fun SettingsScreen(
         SettingsDialogType.TERMS -> {
             InfoDialog(
                 title = "Terms & Conditions",
-                body = "SoundScene provides media discovery tools. Movie and TV metadata is powered by TMDB (not endorsed or certified by TMDB). Audio music recognition uses Apple ShazamKit when configured. Visual and dialogue-based movie recognition results include honest confidence indicators and should be treated as discovery assistance.",
+                body = "SoundScene provides media discovery tools. Movie and TV metadata is powered by TMDB (not endorsed or certified by TMDB). Audio music recognition uses SoundScene's backend acoustic fingerprinting integration. Visual and dialogue-based movie recognition results include honest confidence indicators and should be treated as discovery assistance.",
                 onDismiss = { activeDialog = null }
             )
         }
@@ -356,7 +356,7 @@ fun SettingsScreen(
         SettingsDialogType.ABOUT -> {
             InfoDialog(
                 title = "About SoundScene",
-                body = "SoundScene v${BuildConfig.VERSION_NAME}\n\n\"Discover What You're Hearing. Identify What You're Watching.\"\n\nBuilt natively for Android with Kotlin, Jetpack Compose, Material 3, CameraX, Room, Hilt, Firebase, TMDB, ShazamKit, and Gemini multimodal analysis.",
+                body = "SoundScene v${BuildConfig.VERSION_NAME}\n\n\"Discover What You're Hearing. Identify What You're Watching.\"\n\nBuilt natively for Android with Kotlin, Jetpack Compose, Material 3, CameraX, Room, Hilt, Firebase, TMDB, backend audio fingerprinting, and Gemini multimodal analysis.",
                 onDismiss = { activeDialog = null }
             )
         }

@@ -7,6 +7,7 @@ import {
   Info,
   PlayCircle,
   RefreshCw,
+  Search,
   Share2,
   Star,
 } from 'lucide-react';
@@ -34,6 +35,7 @@ interface MusicResultScreenProps extends VidMateFlowProps {
   isFavourite: boolean;
   onBack: () => void;
   onRetry: () => void;
+  onSearchTrack: (query: string) => void;
   onToggleFavourite: () => void;
   onShare: (message: string) => void;
   onOpenExternal: (label: string, url: string) => void;
@@ -49,6 +51,7 @@ export function MusicResultScreen({
   onInstallVidMate,
   onBack,
   onRetry,
+  onSearchTrack,
   onToggleFavourite,
   onShare,
   onOpenExternal,
@@ -140,6 +143,15 @@ export function MusicResultScreen({
           </button>
         </div>
 
+        <button
+          type="button"
+          onClick={() => onSearchTrack(track.title)}
+          className="w-full min-h-[44px] mt-2.5 px-3 rounded-xl border border-[#CFDBEE] dark:border-[#23324F] bg-white dark:bg-[#101829] text-xs font-semibold text-[#0A1222] dark:text-white inline-flex items-center justify-center gap-2 hover:border-[#258BFF] transition-colors cursor-pointer"
+        >
+          <Search className="w-4 h-4 shrink-0" />
+          <span>Search Song</span>
+        </button>
+
         {/* Download with VidMate Section */}
         <div className="w-full mt-4">
           <VidMateDownloadCard
@@ -214,8 +226,10 @@ export function MusicResultScreen({
             </h3>
             <div className="space-y-1.5 text-xs text-slate-600 dark:text-[#9AA8C7]">
               <p>Confidence: {track.confidence}</p>
-              <p>Source: {track.isSampleData ? 'Preview Sample Catalog' : 'ShazamKit Live'}</p>
-              {track.shazamIsrc && <p className="font-mono">ISRC: {track.shazamIsrc}</p>}
+              <p>
+                Source: {track.isSampleData ? 'Preview Sample Catalog' : 'SoundScene Fingerprint'}
+              </p>
+              {track.isrc && <p className="font-mono">ISRC: {track.isrc}</p>}
               {track.genre && <p>Genre: {track.genre}</p>}
             </div>
             <button

@@ -1,5 +1,6 @@
 package com.soundscene.app.ui.screens.search
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.soundscene.app.domain.model.MovieMedia
@@ -37,23 +38,31 @@ class SearchExploreViewModel @Inject constructor(
     private val musicRepository: MusicRecognitionRepository,
     private val searchHistoryRepository: SearchHistoryRepository,
     private val discoveryHistoryRepository: DiscoveryHistoryRepository,
-    networkMonitor: NetworkMonitor
+    networkMonitor: NetworkMonitor,
+    savedStateHandle: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
-    private val _query = MutableStateFlow("")
+    private val initialRouteTab = resolveTab(savedStateHandle.get<String>("tab").orEmpty())
+        ?: SearchCategoryTab.MOVIES
+    private val initialRouteQuery = savedStateHandle.get<String>("query").orEmpty().trim()
+
+    private val _query = MutableStateFlow(initialRouteQuery)
     val query: StateFlow<String> = _query.asStateFlow()
 
-    private val _activeTab = MutableStateFlow(SearchCategoryTab.MOVIES)
+    private val _activeTab = MutableStateFlow(initialRouteTab)
     val activeTab: StateFlow<SearchCategoryTab> = _activeTab.asStateFlow()
 
     private val _searchState = MutableStateFlow<UiState<SearchResultsBundle>>(UiState.Idle)
     val searchState: StateFlow<UiState<SearchResultsBundle>> = _searchState.asStateFlow()
 
-    private val _trendingState = MutableStateFlow<UiState<List<MovieMedia>>>(UiState.Loading)
+    private val _trendingState = MutableStateFlow<UiState<List<MovieMedia>>>(UiState.Idle)
     val trendingState: StateFlow<UiState<List<MovieMedia>>> = _trendingState.asStateFlow()
 
-    private val _popularState = MutableStateFlow<UiState<List<MovieMedia>>>(UiState.Loading)
+    private val _popularState = MutableStateFlow<UiState<List<MovieMedia>>>(UiState.Idle)
     val popularState: StateFlow<UiState<List<MovieMedia>>> = _popularState.asStateFlow()
+
+    private val _featuredMusicState = MutableStateFlow<UiState<List<MusicTrack>>>(UiState.Idle)
+    val featuredMusicState: StateFlow<UiState<List<MusicTrack>>> = _featuredMusicState.asStateFlow()
 
     val recentSearches: StateFlow<List<SearchHistoryItem>> =
         searchHistoryRepository.observeRecentSearches()
@@ -62,11 +71,23 @@ class SearchExploreViewModel @Inject constructor(
     val isOnline: StateFlow<Boolean> = networkMonitor.isOnline
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
+    private var appliedInitialRouteKey: String? = null
+
     init {
-        loadExploreFeeds()
+        if (initialRouteQuery.isNotEmpty()) {
+            appliedInitialRouteKey = "${initialRouteTab.name}::$initialRouteQuery"
+            executeSearch(initialRouteQuery)
+        } else if (initialRouteTab == SearchCategoryTab.MUSIC) {
+            loadMusicExploreFeed()
+        } else {
+            loadExploreFeeds()
+        }
     }
 
-    fun loadExploreFeeds() {
+    fun loadExploreFeeds(force: Boolean = false) {
+        if (!force && _trendingState.value is UiState.Success && _popularState.value is UiState.Success) {
+            return
+        }
         viewModelScope.launch {
             _trendingState.value = UiState.Loading
             tmdbRepository.getTrendingMovies()
@@ -89,6 +110,26 @@ class SearchExploreViewModel @Inject constructor(
         }
     }
 
+    fun loadMusicExploreFeed(force: Boolean = false) {
+        if (!force && (_featuredMusicState.value is UiState.Success || _featuredMusicState.value is UiState.Loading)) {
+            return
+        }
+        viewModelScope.launch {
+            _featuredMusicState.value = UiState.Loading
+            musicRepository.searchMusic("top hits")
+                .onSuccess { tracks ->
+                    _featuredMusicState.value = if (tracks.isEmpty()) {
+                        UiState.Empty("Search by song title or artist above.")
+                    } else {
+                        UiState.Success(tracks)
+                    }
+                }
+                .onFailure { err ->
+                    _featuredMusicState.value = UiState.Error(err.message ?: "Failed to load popular music.")
+                }
+        }
+    }
+
     fun updateQuery(newQuery: String) {
         _query.value = newQuery
         if (newQuery.isBlank()) {
@@ -96,11 +137,43 @@ class SearchExploreViewModel @Inject constructor(
         }
     }
 
+    fun applyInitialNavigation(initialQuery: String, initialTab: String) {
+        val normalizedTab = resolveTab(initialTab)
+        val trimmed = initialQuery.trim()
+        val routeKey = "${(normalizedTab ?: _activeTab.value).name}::$trimmed"
+        if (appliedInitialRouteKey == routeKey) return
+        appliedInitialRouteKey = routeKey
+
+        if (normalizedTab != null) {
+            _activeTab.value = normalizedTab
+        }
+        if (trimmed.isNotEmpty()) {
+            executeSearch(trimmed)
+        } else if (_activeTab.value == SearchCategoryTab.MUSIC) {
+            _searchState.value = UiState.Idle
+            loadMusicExploreFeed()
+        } else {
+            _searchState.value = UiState.Idle
+            loadExploreFeeds()
+        }
+    }
+
     fun selectTab(tab: SearchCategoryTab) {
         _activeTab.value = tab
         if (_query.value.isNotBlank()) {
             executeSearch()
+        } else if (tab == SearchCategoryTab.MUSIC) {
+            loadMusicExploreFeed()
+        } else {
+            loadExploreFeeds()
         }
+    }
+
+    fun executeRecentSearch(item: SearchHistoryItem) {
+        resolveTab(item.categoryFilter)?.let { categoryTab ->
+            _activeTab.value = categoryTab
+        }
+        executeSearch(item.query)
     }
 
     fun executeSearch(explicitQuery: String? = null) {
@@ -108,6 +181,11 @@ class SearchExploreViewModel @Inject constructor(
         if (explicitQuery != null) _query.value = q
         if (q.isEmpty()) {
             _searchState.value = UiState.Idle
+            if (_activeTab.value == SearchCategoryTab.MUSIC) {
+                loadMusicExploreFeed()
+            } else {
+                loadExploreFeeds()
+            }
             return
         }
 
@@ -163,6 +241,11 @@ class SearchExploreViewModel @Inject constructor(
     fun clearSearch() {
         _query.value = ""
         _searchState.value = UiState.Idle
+        if (_activeTab.value == SearchCategoryTab.MUSIC) {
+            loadMusicExploreFeed()
+        } else {
+            loadExploreFeeds()
+        }
     }
 
     fun deleteRecentSearch(id: Long) {
@@ -180,5 +263,11 @@ class SearchExploreViewModel @Inject constructor(
     suspend fun saveAndOpenMusicTrack(track: MusicTrack): String {
         discoveryHistoryRepository.saveMusicDiscovery(track)
         return track.id
+    }
+
+    private fun resolveTab(rawTab: String): SearchCategoryTab? {
+        val cleaned = rawTab.trim().uppercase()
+        if (cleaned.isEmpty()) return null
+        return runCatching { SearchCategoryTab.valueOf(cleaned) }.getOrNull()
     }
 }

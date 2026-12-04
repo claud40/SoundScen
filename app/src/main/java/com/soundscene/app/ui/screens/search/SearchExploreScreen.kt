@@ -45,6 +45,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -78,6 +79,8 @@ fun SearchExploreScreen(
     onBack: () -> Unit,
     onMovieClick: (tmdbId: Int, category: MediaCategory) -> Unit,
     onMusicTrackClick: (trackId: String) -> Unit,
+    initialQuery: String = "",
+    initialTab: String = "MOVIES",
     viewModel: SearchExploreViewModel = hiltViewModel()
 ) {
     val query by viewModel.query.collectAsStateWithLifecycle()
@@ -85,9 +88,20 @@ fun SearchExploreScreen(
     val searchState by viewModel.searchState.collectAsStateWithLifecycle()
     val trendingState by viewModel.trendingState.collectAsStateWithLifecycle()
     val popularState by viewModel.popularState.collectAsStateWithLifecycle()
+    val featuredMusicState by viewModel.featuredMusicState.collectAsStateWithLifecycle()
     val recentSearches by viewModel.recentSearches.collectAsStateWithLifecycle()
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+
+    val visibleRecentSearches = if (activeTab == SearchCategoryTab.MUSIC) {
+        recentSearches.filter { it.categoryFilter.equals(SearchCategoryTab.MUSIC.name, ignoreCase = true) }
+    } else {
+        recentSearches
+    }
+
+    LaunchedEffect(initialQuery, initialTab) {
+        viewModel.applyInitialNavigation(initialQuery, initialTab)
+    }
 
     Scaffold(
         topBar = {
@@ -218,7 +232,7 @@ fun SearchExploreScreen(
                 contentPadding = PaddingValues(20.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
-                if (searchState is UiState.Idle && recentSearches.isNotEmpty()) {
+                if (searchState is UiState.Idle && visibleRecentSearches.isNotEmpty()) {
                     item {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -236,10 +250,10 @@ fun SearchExploreScreen(
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(recentSearches, key = { it.id }) { item ->
+                            items(visibleRecentSearches, key = { it.id }) { item ->
                                 InputChip(
                                     selected = false,
-                                    onClick = { viewModel.executeSearch(item.query) },
+                                    onClick = { viewModel.executeRecentSearch(item) },
                                     label = {
                                         Text(
                                             text = item.query,
@@ -338,27 +352,113 @@ fun SearchExploreScreen(
                         }
                     }
                     UiState.Idle -> {
-                        item {
-                            ExploreCarouselSection(
-                                title = "Trending Now",
-                                state = trendingState,
-                                onRetry = viewModel::loadExploreFeeds,
-                                onMovieClick = onMovieClick
-                            )
-                        }
-                        item {
-                            ExploreCarouselSection(
-                                title = "Popular Movies",
-                                state = popularState,
-                                onRetry = viewModel::loadExploreFeeds,
-                                onMovieClick = onMovieClick
-                            )
+                        if (activeTab == SearchCategoryTab.MUSIC) {
+                            item {
+                                Text(
+                                    text = "Discover Music",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    val musicQuickTopics = listOf(
+                                        "Pop Hits",
+                                        "Synthwave",
+                                        "Hip Hop",
+                                        "Indie Acoustic",
+                                        "Film Soundtracks",
+                                        "Afrobeats"
+                                    )
+                                    items(musicQuickTopics) { topic ->
+                                        InputChip(
+                                            selected = false,
+                                            onClick = { viewModel.executeSearch(topic) },
+                                            label = { Text(topic) },
+                                            shape = RoundedCornerShape(10.dp),
+                                            border = InputChipDefaults.inputChipBorder(
+                                                enabled = true,
+                                                selected = false,
+                                                borderColor = ElectricBlue.copy(alpha = 0.4f)
+                                            ),
+                                            colors = InputChipDefaults.inputChipColors(
+                                                containerColor = MaterialTheme.colorScheme.surface
+                                            )
+                                        )
+                                    }
+                                }
+                            }
+                            when (val musicFeed = featuredMusicState) {
+                                UiState.Loading, UiState.Idle -> {
+                                    item { LoadingStateView("Loading music...") }
+                                }
+                                is UiState.Error -> {
+                                    item {
+                                        ErrorStateView(
+                                            message = musicFeed.message,
+                                            onRetry = { viewModel.loadMusicExploreFeed(force = true) }
+                                        )
+                                    }
+                                }
+                                is UiState.Empty -> {
+                                    item {
+                                        Text(
+                                            text = musicFeed.message,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                                is UiState.Success -> {
+                                    item {
+                                        Text(
+                                            text = "Popular Songs",
+                                            style = MaterialTheme.typography.titleLarge,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                    items(musicFeed.data, key = { it.id }) { track ->
+                                        MediaRowCard(
+                                            title = track.title,
+                                            subtitle = track.artist,
+                                            category = MediaCategory.MUSIC,
+                                            artworkUrl = track.artworkUrl,
+                                            metaBadge = listOfNotNull(track.album, track.genre)
+                                                .joinToString(" • "),
+                                            onClick = {
+                                                scope.launch {
+                                                    val savedId = viewModel.saveAndOpenMusicTrack(track)
+                                                    onMusicTrackClick(savedId)
+                                                }
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            item {
+                                ExploreCarouselSection(
+                                    title = "Trending Now",
+                                    state = trendingState,
+                                    onRetry = { viewModel.loadExploreFeeds(force = true) },
+                                    onMovieClick = onMovieClick
+                                )
+                            }
+                            item {
+                                ExploreCarouselSection(
+                                    title = "Popular Movies",
+                                    state = popularState,
+                                    onRetry = { viewModel.loadExploreFeeds(force = true) },
+                                    onMovieClick = onMovieClick
+                                )
+                            }
                         }
                     }
                 }
 
-                item {
-                    TmdbAttributionFooter()
+                if (activeTab != SearchCategoryTab.MUSIC) {
+                    item {
+                        TmdbAttributionFooter()
+                    }
                 }
             }
         }

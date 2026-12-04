@@ -121,7 +121,7 @@ fun SoundSceneNavGraph(
                 HomeScreen(
                     onIdentifyMusicClick = { navigateTopLevel(Screen.Music.route) },
                     onIdentifyMovieClick = { navigateTopLevel(Screen.Movies.route) },
-                    onSearchClick = { navController.navigate(Screen.Search.route) },
+                    onSearchClick = { navController.navigate(Screen.Search.createRoute()) },
                     onProfileClick = { navigateTopLevel(Screen.Profile.route) },
                     onFavouritesClick = { navController.navigate(Screen.Favourites.route) },
                     onDiscoveriesClick = { navigateTopLevel(Screen.Discoveries.route) },
@@ -142,7 +142,9 @@ fun SoundSceneNavGraph(
                     onMatchFound = { trackId ->
                         navController.navigate(Screen.MusicResult.createRoute(Uri.encode(trackId)))
                     },
-                    onOpenMusicSearch = { navController.navigate(Screen.Search.route) }
+                    onOpenMusicSearch = {
+                        navController.navigate(Screen.Search.createRoute(tab = "MUSIC"))
+                    }
                 )
             }
 
@@ -157,6 +159,9 @@ fun SoundSceneNavGraph(
                     onRetry = {
                         navController.popBackStack()
                         navigateTopLevel(Screen.Music.route)
+                    },
+                    onSearchTrack = { query ->
+                        navController.navigate(Screen.Search.createRoute(query = query, tab = "MUSIC"))
                     }
                 )
             }
@@ -212,7 +217,7 @@ fun SoundSceneNavGraph(
                             }
                         }
                     },
-                    onExploreClick = { navController.navigate(Screen.Search.route) }
+                    onExploreClick = { navController.navigate(Screen.Search.createRoute()) }
                 )
             }
 
@@ -228,12 +233,29 @@ fun SoundSceneNavGraph(
                             }
                         }
                     },
-                    onExploreClick = { navController.navigate(Screen.Search.route) }
+                    onExploreClick = { navController.navigate(Screen.Search.createRoute()) }
                 )
             }
 
-            composable(Screen.Search.route) {
+            composable(
+                route = Screen.Search.route,
+                arguments = listOf(
+                    navArgument("query") {
+                        type = NavType.StringType
+                        defaultValue = ""
+                    },
+                    navArgument("tab") {
+                        type = NavType.StringType
+                        defaultValue = "MOVIES"
+                    }
+                )
+            ) { entry ->
+                val rawQuery = entry.arguments?.getString("query").orEmpty()
+                val initialQuery = runCatching { Uri.decode(rawQuery) }.getOrDefault(rawQuery)
+                val initialTab = entry.arguments?.getString("tab").orEmpty()
                 SearchExploreScreen(
+                    initialQuery = initialQuery,
+                    initialTab = initialTab,
                     onBack = { navController.popBackStack() },
                     onMovieClick = { tmdbId, category ->
                         navController.navigate(Screen.MovieDetails.createRoute(tmdbId, category))

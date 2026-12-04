@@ -47,9 +47,9 @@ class SoundSceneDatabaseTest {
             artworkUrl = null,
             releaseDate = "2006-09-04",
             genre = "Alternative Rock",
-            shazamIsrc = null,
+            isrc = null,
             confidence = "CONFIRMED",
-            recognitionMethod = "SHAZAM_AUDIO",
+            recognitionMethod = "AUDIO_FINGERPRINT",
             externalLinksJson = "[]",
             recognisedAtMillis = 1000L
         )

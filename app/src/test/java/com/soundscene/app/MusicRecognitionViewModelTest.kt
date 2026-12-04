@@ -51,7 +51,7 @@ class MusicRecognitionViewModelTest {
     @Test
     fun `startListening transitions to Matched and updates selectedTrack`() = runTest {
         val sampleTrack = MusicTrack(
-            id = "shazam_101",
+            id = "track_101",
             title = "Midnight City",
             artist = "M83",
             confidence = RecognitionConfidence.CONFIRMED
@@ -61,7 +61,7 @@ class MusicRecognitionViewModelTest {
             MusicIdentificationState.Matching,
             MusicIdentificationState.Matched(sampleTrack)
         )
-        every { favRepo.observeIsFavourite("shazam_101", MediaCategory.MUSIC) } returns flowOf(false)
+        every { favRepo.observeIsFavourite("track_101", MediaCategory.MUSIC) } returns flowOf(false)
 
         val vm = MusicRecognitionViewModel(musicRepo, favRepo, networkMonitor)
         vm.startListening()

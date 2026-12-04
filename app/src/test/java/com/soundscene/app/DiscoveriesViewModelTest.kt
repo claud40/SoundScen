@@ -47,7 +47,7 @@ class DiscoveriesViewModelTest {
             DiscoveryRecord(
                 id = "1",
                 mediaCategory = MediaCategory.MUSIC,
-                recognitionMethod = RecognitionMethod.SHAZAM_AUDIO,
+                recognitionMethod = RecognitionMethod.AUDIO_FINGERPRINT,
                 confidence = RecognitionConfidence.CONFIRMED,
                 title = "Time",
                 subtitle = "Hans Zimmer",

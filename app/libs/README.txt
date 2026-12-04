@@ -1,9 +1,5 @@
-Place the official Apple ShazamKit Android SDK AAR file here, for example:
-  shazamkit-android-2.x.x.aar
+Optional directory for local Android library archives (.aar or .jar).
 
-See docs/SHAZAMKIT_SETUP.md for complete Apple Developer Portal registration,
-SDK download instructions, and developer token backend configuration.
-
-SoundScene compiles cleanly even when this directory contains no AAR, and activates
-ShazamKit audio fingerprinting automatically once the AAR and developer token endpoint
-are configured.
+SoundScene's independent audio fingerprinting system uses Android's built-in
+AudioRecord API and communicates securely with the SoundScene backend, so no
+proprietary third-party recognition AAR is required.
